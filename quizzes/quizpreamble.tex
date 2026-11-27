@@ -14,6 +14,23 @@
 \usepackage{listings}
 \usepackage{xcolor}
 \usepackage{parskip}
+\usepackage{tikz}
+
+% drawings of trees and graphs
+\tikzset{
+  vertex/.style={circle, draw, minimum size=1.7em, inner sep=1pt, font=\small},
+  % binary tree: \begin{tikzpicture}[bintree] \node {A} child {node {B}} child[missing]; ...
+  bintree/.style={every node/.style={vertex}, level distance=2.4em,
+    level 1/.style={sibling distance=8em}, level 2/.style={sibling distance=4em},
+    level 3/.style={sibling distance=2.2em}, level 4/.style={sibling distance=1.9em}},
+  % smaller version, for several trees side by side
+  smalltree/.style={every node/.style={vertex, minimum size=1.5em, font=\footnotesize},
+    level distance=2em, baseline=(current bounding box.north),
+    level 1/.style={sibling distance=5em}, level 2/.style={sibling distance=2.6em},
+    level 3/.style={sibling distance=1.8em}, level 4/.style={sibling distance=1.7em}},
+  % graph: nodes placed by hand, \node (A) at (0, 1) {A}; \draw (A) -- (B);
+  graph/.style={every node/.style={vertex}, x=1.4cm, y=1.1cm},
+}
 
 \newif\ifanswers
 \answerstrue
@@ -47,6 +64,10 @@
 \newcommand{\cb}[1]{\ifanswers\ifnum#1=1 $\boxtimes$\else$\square$\fi\else$\square$\fi}
 % \ansbox{k} = empty box to write a number in; shows k when answers are on
 \newcommand{\ansbox}[1]{\framebox[2em][c]{\rule{0pt}{1.6em}\ifanswers #1\fi}}
+
+% \ans[label width]{label}{line width} = an answer line on its own row, with some space above;
+% lines with the same label width align with each other
+\newcommand{\ans}[3][0.9in]{\par\vspace{0.7em}\noindent\makebox[#1][l]{#2}\underline{\hspace{#3}}}
 
 \newcounter{qnum}
 % separator rule between consecutive questions (none after the last one);
