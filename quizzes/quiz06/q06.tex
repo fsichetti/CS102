@@ -1,0 +1,207 @@
+\fullname
+
+The quiz contains 9 questions. Questions 8 and 9 are worth 2 points each, all others 1 point. The total is 11 points and the score is out of 10 (so you still get max points if you lose one point).
+
+One handwritten A6 (or 4x6 index card) cheat sheet allowed, no printed material.
+Remember that your electronic devices should be silent and put away in your bag at all times.
+
+\bigskip
+\begin{center}\rule{0.4\linewidth}{0.4pt}\end{center}
+\bigskip
+
+Hint: \lstinline|BTNode<E>| is the binary tree node, with fields \lstinline|data|, \lstinline|left|, \lstinline|right|.
+
+\bigskip
+\begin{question}
+Consider the node \lstinline|U| of the following binary tree. Write all its ascendants, all its descendants and all its siblings (write ``none'' if there are none).
+
+\begin{center}
+\begin{tikzpicture}[bintree]
+\node {P} child {node {Q} child {node {S}} child {node {T} child {node {V}} child[missing]}} child {node {R} child[missing] child {node {U} child {node {W}} child {node {X} child {node {Y}} child[missing]}}};
+\end{tikzpicture}
+\end{center}
+
+\ans[0.95in]{Ascendants:}{2in} \ifanswers (R, P)\fi
+\ans[0.95in]{Descendants:}{2in} \ifanswers (W, X, Y)\fi
+\ans[0.95in]{Siblings:}{2in} \ifanswers (none)\fi
+\end{question}
+
+\begin{question}
+Mark the binary trees that are BSTs.
+
+\begin{center}
+\begin{tabular}{*{4}{>{\centering\arraybackslash}p{0.23\linewidth}}}
+\begin{tikzpicture}[smalltree]
+\node {40} child {node {20} child {node {10}} child {node {30}}} child {node {60} child {node {50}} child[missing]};
+\end{tikzpicture} &
+\begin{tikzpicture}[smalltree]
+\node {40} child {node {20} child {node {10}} child {node {45}}} child {node {60}};
+\end{tikzpicture} &
+\begin{tikzpicture}[smalltree]
+\node {10} child[missing] child {node {20} child[missing] child {node {30} child[missing] child {node {40}}}};
+\end{tikzpicture} &
+\begin{tikzpicture}[smalltree]
+\node {40} child {node {20}} child {node {60} child {node {30}} child {node {70}}};
+\end{tikzpicture} \\[0.5em]
+\cb{1} & \cb{0} & \cb{1} & \cb{0} \\
+\end{tabular}
+\end{center}
+\end{question}
+
+\begin{question}
+\begin{lstlisting}
+void visit(BTNode<String> root) {
+    Queue<BTNode<String>> queue = new ArrayDeque<>();
+    queue.add(root);
+    while (!queue.isEmpty()) {
+        BTNode<String> node = queue.remove();
+        System.out.print(node.data + " ");
+        if (node.left != null) queue.add(node.left);
+        if (node.right != null) queue.add(node.right);
+    }
+}
+\end{lstlisting}
+
+In which order does \lstinline|visit| print the nodes of the tree rooted at \lstinline|root|? Select one.
+
+\smallskip
+\cb{0} preorder \qquad \cb{0} inorder \qquad \cb{0} postorder \qquad \cb{1} level order
+\end{question}
+
+\begin{question}
+In the statements below, $N$ is the number of nodes, values are distinct, and the height of a tree with a single node is 0.
+
+Exactly \textbf{2} of the following statements are true. Select them.
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item[\cb{0}] every complete binary tree is full
+\item[\cb{0}] the inorder traversal of any binary tree lists its values in increasing order
+\item[\cb{0}] the root of a BST holds the median of its values
+\item[\cb{1}] a binary tree with $N$ nodes has height at least $\lfloor \log_2 N \rfloor$
+\item[\cb{1}] a BST built by adding $N$ values in increasing order has height $N - 1$
+\end{itemize}
+\end{question}
+
+\begin{question}
+A general tree is stored with the \lstinline|TreeNode<E>| class: each node has the fields \lstinline|data|, \lstinline|firstChild| (its first child, or \lstinline|null|) and \lstinline|nextSibling| (the next child of its parent, or \lstinline|null|).
+
+\begin{lstlisting}
+int mystery(TreeNode<String> node) {
+    if (node == null) return 0;
+    return Math.max(1 + mystery(node.firstChild), mystery(node.nextSibling));
+}
+\end{lstlisting}
+
+\lstinline|root| is the root of the following general tree. What does \lstinline|mystery(root)| return?
+
+\begin{center}
+\begin{tikzpicture}[bintree, level 1/.style={sibling distance=7em}, level 2/.style={sibling distance=2.4em}]
+\node {A} child {node {B} child {node {E}} child {node {F}}} child {node {C}} child {node {D} child {node {G} child {node {J}}} child {node {H}} child {node {I}}};
+\end{tikzpicture}
+\end{center}
+
+\ans{Returns:}{0.6in} \ifanswers (4: the number of levels, i.e.\ height + 1; reading the references as a binary tree gives 7)\fi
+\end{question}
+
+\begin{question}
+The following method is meant to compute the height of a binary tree (the height of an empty tree is $-1$).
+
+\begin{lstlisting}
+int height(BTNode<String> node) {
+    if (node == null) return -1;
+    if (node.left != null) return 1 + height(node.left);
+    return 1 + height(node.right);
+}
+\end{lstlisting}
+
+Mark the trees on which it returns the \textbf{wrong} answer.
+
+\medskip
+\begin{center}
+\begin{tabular}{*{4}{>{\centering\arraybackslash}p{0.23\linewidth}}}
+\begin{tikzpicture}[smalltree, baseline=(current bounding box.south)]
+\node {A} child {node {B} child {node {C}} child[missing]} child {node {D}};
+\end{tikzpicture} &
+\begin{tikzpicture}[smalltree, baseline=(current bounding box.south)]
+\node {A} child {node {B}} child {node {C} child {node {D}} child[missing]};
+\end{tikzpicture} &
+\begin{tikzpicture}[smalltree, baseline=(current bounding box.south)]
+\node {A} child[missing] child {node {B} child {node {C}} child {node {D} child {node {E}} child[missing]}};
+\end{tikzpicture} &
+\begin{tikzpicture}[smalltree, baseline=(current bounding box.south)]
+\node {A} child {node {B} child[missing] child {node {C}}} child[missing];
+\end{tikzpicture} \\[0.8em]
+\cb{0} & \cb{1} & \cb{1} & \cb{0} \\
+\end{tabular}
+\end{center}
+\ifanswers (It follows a single path: left whenever there is a left child. It is wrong when the deepest node is not on that path.)\fi
+\end{question}
+
+\begin{question}
+The following method should print every arrangement of the letters in \lstinline|letters| that uses each of them exactly once. \lstinline|seq| holds the letters placed so far, and \lstinline|used[i]| tells whether \lstinline|letters[i]| is in \lstinline|seq|; both are shared by all calls. Fill in the two blanks.
+
+\begin{lstlisting}
+void arrange(char[] letters, boolean[] used, StringBuilder seq) {
+    if (seq.length() == letters.length) {
+        System.out.println(seq);
+        return;
+    }
+    for (int i = 0; i < letters.length; i++) {
+        if (______(1)______) continue;
+        used[i] = true;
+        seq.append(letters[i]);
+        arrange(letters, used, seq);
+        seq.deleteCharAt(seq.length() - 1);
+        ______(2)______;
+    }
+}
+\end{lstlisting}
+
+\ans[0.4in]{(1)}{3in} \ifanswers (\lstinline|used[i]|)\fi
+\ans[0.4in]{(2)}{3in} \ifanswers (\lstinline|used[i] = false|)\fi
+\end{question}
+
+\begin{question}
+(2 points) The values 50, 30, 70, 20, 40, 25, 22 are added, in this order, to an empty BST. Then \lstinline|remove(30)| and \lstinline|remove(50)| are called, in this order.
+A node with two children takes the value of its inorder predecessor (the largest value in its left subtree), which is then removed from the left subtree.
+
+Draw \textbf{two} trees: the tree after all the values are added, and the tree after both removals. You do not need to draw the tree in between.
+
+\begin{answerspace}{3.5in}
+\ifanswers
+\begin{minipage}[t]{0.48\linewidth}
+after the additions\par\smallskip
+\begin{tikzpicture}[smalltree]
+\node {50} child {node {30} child {node {20} child[missing] child {node {25} child {node {22}} child[missing]}} child {node {40}}} child {node {70}};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+after both removals\par\smallskip
+\begin{tikzpicture}[smalltree]
+\node {40} child {node {25} child {node {20} child[missing] child {node {22}}} child[missing]} child {node {70}};
+\end{tikzpicture}
+\end{minipage}
+
+\medskip
+(\lstinline|remove(30)|: predecessor 25 moves up, 22 takes its place; \lstinline|remove(50)|: predecessor 40, a leaf)
+\fi
+\end{answerspace}
+\end{question}
+
+\begin{question}
+(2 points) Write a recursive method \lstinline|int countInRange(BTNode<Integer> node, int lo, int hi)| that returns how many values of the BST rooted at \lstinline|node| are in the range $[$\lstinline|lo|$, $\lstinline|hi|$]$, where \lstinline|lo <= hi|.
+It must not visit subtrees that cannot contain values in the range: for example, if \lstinline|node.data < lo|, it must not visit the left subtree of \lstinline|node|.
+
+\begin{answerspace}{3.5in}
+\vspace{1.2em}
+{\large\lstinline[basicstyle=\ttfamily]|int countInRange(BTNode<Integer> node, int lo, int hi) {|}
+\ifanswers
+\begin{verbatim}
+    if (node == null) return 0;
+    if (node.data < lo) return countInRange(node.right, lo, hi);
+    if (node.data > hi) return countInRange(node.left, lo, hi);
+    return 1 + countInRange(node.left, lo, hi) + countInRange(node.right, lo, hi);
+}
+\end{verbatim}
+\fi
+\end{answerspace}
+\end{question}

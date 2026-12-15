@@ -1,0 +1,268 @@
+{\Large\bfseries Mockup\par}
+\bigskip
+
+\fullname
+
+30 minutes, one handwritten or 4x6 index card (or A6) cheat sheet allowed, no printed material.
+
+\bigskip
+\begin{center}\rule{0.4\linewidth}{0.4pt}\end{center}
+\bigskip
+
+Hint: when the order of the neighbors matters, graphs are given as adjacency lists, together with a drawing.
+In the code, \lstinline|adj| is a \lstinline|Map<Character, List<Character>>| that maps each node to its adjacency list, and neighbors are visited in the order in which they appear in it.
+
+\bigskip
+
+\begin{question}
+A directed graph is given by its adjacency lists:
+
+\begin{center}
+\begin{tabular}{ll}
+A: [C, D] & B: [A] \\
+C: [B, D, E] & D: [\,] \\
+E: [A, D] & \\
+\end{tabular}
+\end{center}
+
+In its adjacency matrix (the entry in row $u$ and column $v$ is 1 if there is an edge from $u$ to $v$, the order of rows and columns is A, B, C, D, E), what is the row of A? What is the column of D, as the list of nodes with a 1 in it?
+
+\ans[2in]{Row of A:}{1.2in} \ifanswers (0 0 1 1 0)\fi
+\ans[2in]{Column of D:}{1.2in} \ifanswers (A, C, E)\fi
+\ans[2in]{Number of 1s in the matrix:}{1.2in} \ifanswers (8)\fi
+\end{question}
+
+\begin{question}
+Consider the following undirected graph.
+
+\begin{center}
+\begin{tikzpicture}[graph]
+\node (A) at (0, 1) {A};
+\node (B) at (0, 0) {B};
+\node (C) at (1, 0.5) {C};
+\node (D) at (2, 0.5) {D};
+\node (E) at (3, 1) {E};
+\node (F) at (3, 0) {F};
+\node (G) at (4, 0.5) {G};
+\node (H) at (5, 0.5) {H};
+\draw (A) -- (B) (A) -- (C) (B) -- (C) (C) -- (D) (E) -- (F) (F) -- (G) (G) -- (E);
+\end{tikzpicture}
+\end{center}
+
+\ans[3.9in]{Number of connected components:}{0.8in} \ifanswers (3: \{A, B, C, D\}, \{E, F, G\}, \{H\})\fi
+\ans[3.9in]{Fewest edges to \textbf{add} to make the graph connected:}{0.8in} \ifanswers (2)\fi
+\ans[3.9in]{Fewest edges to \textbf{remove} so that the graph has no cycles:}{0.8in} \ifanswers (2: one from A-B-C, one from E-F-G)\fi
+\end{question}
+
+\begin{question}
+A heap is stored in an array: the root is at index 0, and the children of the node at index $i$ are at indices $2i + 1$ and $2i + 2$.
+Mark the arrays that represent a max-heap.
+
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item[\cb{1}] \lstinline|[50, 30, 40, 10, 20, 35, 25]|
+\item[\cb{1}] \lstinline|[9, 8, 7, 6, 5, 4, 3, 2]|
+\item[\cb{0}] \lstinline|[70, 65, 40, 30, 60, 20, 10, 35]|
+\end{itemize}
+\ifanswers (3rd: 35, at index 7, is a child of 30, at index 3. An array sorted in decreasing order is always a max-heap.)\fi
+\end{question}
+
+\begin{question}
+A max-heap holds the following values.
+
+\begin{center}
+\begin{tikzpicture}[bintree]
+\node {95} child {node {60} child {node {50} child {node {10}} child {node {20}}} child {node {55}}} child {node {85} child {node {70}} child {node {40}}};
+\end{tikzpicture}
+\end{center}
+
+Draw the heap after one call to \lstinline|remove()|, which removes the largest value.
+
+\begin{answerspace}{1.6in}
+\ifanswers
+\begin{center}
+\begin{tikzpicture}[bintree]
+\node {85} child {node {60} child {node {50} child {node {10}} child[missing]} child {node {55}}} child {node {70} child {node {20}} child {node {40}}};
+\end{tikzpicture}
+\end{center}
+\fi
+\end{answerspace}
+\end{question}
+
+\begin{question}
+\begin{lstlisting}
+void bfs(char start) {
+    Set<Character> visited = new HashSet<>();
+    Queue<Character> queue = new ArrayDeque<>();
+    visited.add(start);
+    queue.add(start);
+    while (!queue.isEmpty()) {
+        char u = queue.remove();
+        System.out.print(u + " ");
+        for (char v : adj.get(u)) {
+            if (!visited.contains(v)) {
+                visited.add(v);
+                queue.add(v);
+            }
+        }
+    }
+}
+\end{lstlisting}
+
+An undirected graph has the following adjacency lists.
+
+\begin{center}
+\begin{tabular}{@{}m{0.4\linewidth}>{\centering\arraybackslash}m{0.55\linewidth}@{}}
+\begin{tabular}{ll}
+A: [B, E] & B: [A, C, F] \\
+C: [B, D] & D: [C, G] \\
+E: [A, F] & F: [B, E, G] \\
+G: [D, F] \\
+\end{tabular}
+&
+\begin{tikzpicture}[graph, x=1.2cm, y=1cm]
+\node (A) at (0, 1) {A};
+\node (B) at (1, 1) {B};
+\node (C) at (2, 1) {C};
+\node (D) at (3, 1) {D};
+\node (E) at (0, 0) {E};
+\node (F) at (1, 0) {F};
+\node (G) at (3, 0) {G};
+\draw (A) -- (B) (A) -- (E) (B) -- (C) (B) -- (F) (C) -- (D) (D) -- (G) (E) -- (F) (F) -- (G);
+\end{tikzpicture}
+\end{tabular}
+\end{center}
+\smallskip
+
+What does \lstinline|bfs('E')| print?
+
+\ans{Answer:}{2in} \ifanswers (E A F B G C D)\fi
+\end{question}
+
+\begin{question}
+\begin{lstlisting}
+Set<Character> visited = new HashSet<>();
+
+void dfs(char u) {
+    if (visited.contains(u)) return;
+    visited.add(u);
+    System.out.print(u + " ");
+    for (char v : adj.get(u))
+        dfs(v);
+}
+\end{lstlisting}
+
+An undirected graph has the following adjacency lists.
+
+\begin{center}
+\begin{tabular}{@{}m{0.4\linewidth}>{\centering\arraybackslash}m{0.55\linewidth}@{}}
+\begin{tabular}{ll}
+A: [B, D, E] & B: [A, C] \\
+C: [B, F] & D: [A, E] \\
+E: [A, D, F] & F: [C, E, G] \\
+G: [F] \\
+\end{tabular}
+&
+\begin{tikzpicture}[graph, x=1.2cm, y=1cm]
+\node (A) at (0, 1) {A};
+\node (B) at (1, 1) {B};
+\node (C) at (2, 1) {C};
+\node (D) at (0, 0) {D};
+\node (E) at (1, 0) {E};
+\node (F) at (2, 0) {F};
+\node (G) at (3, 0) {G};
+\draw (A) -- (B) (A) -- (D) (A) -- (E) (B) -- (C) (C) -- (F) (D) -- (E) (E) -- (F) (F) -- (G);
+\end{tikzpicture}
+\end{tabular}
+\end{center}
+\smallskip
+
+What does \lstinline|dfs('A')| print?
+
+\ans{Answer:}{2in} \ifanswers (A B C F E D G)\fi
+\end{question}
+
+\begin{question}
+A directed graph with $n$ nodes and $m$ edges is stored either as adjacency lists (an array of $n$ \lstinline|LinkedList|s) or as an adjacency matrix (a \lstinline|boolean[n][n]|).
+For each statement, mark the representations for which it is true.
+
+\medskip
+\begin{center}
+\begin{tabular}{@{}p{4.6in}cc@{}}
+\toprule
+Statement & lists & matrix \\
+\midrule
+BFS from one node takes $O(n + m)$ & \cb{1} & \cb{0} \\
+removing the edge from $u$ to $v$ takes $O(1)$ & \cb{0} & \cb{1} \\
+counting the neighbors of $u$ takes $O(n)$ & \cb{1} & \cb{1} \\
+the memory used is proportional to $n^2$, even if $m = 0$ & \cb{0} & \cb{1} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{question}
+
+\begin{question}
+In the statements below, $N$ is the number of nodes.
+
+Exactly \textbf{2} of the following statements are true. Select them.
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item[\cb{1}] a tree with $N$ nodes has exactly $N - 1$ edges
+\item[\cb{0}] in a directed graph, if there is a path from $u$ to $v$, then there is a path from $v$ to $u$
+\item[\cb{1}] a connected undirected graph with $N$ nodes has at least $N - 1$ edges
+\item[\cb{0}] adding an edge between two nodes of a tree gives another tree
+\item[\cb{0}] in an undirected graph, a path of length $k$ goes through $k$ nodes
+\end{itemize}
+\end{question}
+
+\begin{question}
+Consider the following undirected graph.
+
+\begin{center}
+\begin{tikzpicture}[graph]
+\node (A) at (2, 1) {A};
+\node (B) at (3, 1) {B};
+\node (C) at (3, 0) {C};
+\node (D) at (2, 0) {D};
+\node (E) at (1, 0) {E};
+\node (F) at (0, 0) {F};
+\draw (A) -- (B) (A) -- (D) (B) -- (C) (C) -- (D) (D) -- (E) (E) -- (F);
+\end{tikzpicture}
+\end{center}
+
+Mark the sequences that are possible DFS orders starting from A, for some order of the nodes in the adjacency lists.
+
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item[\cb{0}] A B D C E F
+\item[\cb{1}] A D C B E F
+\item[\cb{0}] A D E C B F
+\end{itemize}
+\ifanswers (A B D: B is not adjacent to D, and C, a neighbor of B, is not visited yet. A D E C: F, a neighbor of E, is not visited yet.)\fi
+\end{question}
+
+\begin{question}
+(2 points) A chessboard has $n \times n$ squares, and \lstinline|boolean[][] blocked| marks the squares a knight cannot land on. A knight moves in an L: two squares in one direction (up, down, left or right), then one square in a perpendicular direction, for up to 8 possible moves from a square.
+You want the fewest moves to go from square \lstinline|(r1, c1)| to square \lstinline|(r2, c2)|, and the moves themselves.
+
+Describe how you would solve this as a graph problem: what the nodes and the edges are, whether you need to build adjacency lists first, which algorithm you would use and why, how you get the moves, and the complexity as a function of $n$. You do not need to write code.
+
+\begin{answerspace}{4.5in}
+\ifanswers
+\begin{verbatim}
+Nodes: the squares that are not blocked. Edges: between two such squares
+one knight move apart. Undirected, unweighted, up to 8 neighbors.
+
+No adjacency lists: an implicit graph. The neighbors of (r, c) are the
+(r + dr, c + dc), for (dr, dc) in (+-1, +-2), (+-2, +-1), that are on the
+board and not blocked.
+
+BFS from (r1, c1): in an unweighted graph BFS reaches nodes in order of
+distance, so the first time it reaches (r2, c2), it has found the fewest
+moves. (DFS finds a path, not necessarily a shortest one.)
+
+Moves: keep visited[n][n] and the parent of each square; follow the
+parents from (r2, c2) back to (r1, c1), then reverse.
+
+Complexity: at most n^2 nodes, at most 8n^2/2 edges: O(n^2).
+\end{verbatim}
+\fi
+\end{answerspace}
+\end{question}

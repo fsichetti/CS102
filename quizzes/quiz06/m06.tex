@@ -1,0 +1,207 @@
+{\Large\bfseries Mockup\par}
+\bigskip
+
+\fullname
+
+30 minutes, one handwritten or 4x6 index card (or A6) cheat sheet allowed, no printed material.
+
+\bigskip
+\begin{center}\rule{0.4\linewidth}{0.4pt}\end{center}
+\bigskip
+
+Hint: \lstinline|BTNode<E>| is the binary tree node, with fields \lstinline|data|, \lstinline|left|, \lstinline|right|.
+
+\bigskip
+\begin{question}
+Consider the node \lstinline|E| of the following binary tree. Write all its ascendants, all its descendants and all its siblings (write ``none'' if there are none).
+
+\begin{center}
+\begin{tikzpicture}[bintree]
+\node {A} child {node {B} child {node {D}} child {node {E} child {node {G}} child {node {H}}}} child {node {C} child[missing] child {node {F} child {node {I}} child[missing]}};
+\end{tikzpicture}
+\end{center}
+
+\ans[0.95in]{Ascendants:}{2in} \ifanswers (B, A)\fi
+\ans[0.95in]{Descendants:}{2in} \ifanswers (G, H)\fi
+\ans[0.95in]{Siblings:}{2in} \ifanswers (D)\fi
+\end{question}
+
+\begin{question}
+For each of the following binary trees, mark whether it is full and whether it is complete.
+
+\medskip
+\begin{center}
+\begin{tabular}{*{2}{>{\centering\arraybackslash}p{0.4\linewidth}}}
+\begin{tikzpicture}[smalltree, baseline=(current bounding box.south)]
+\node {A} child {node {B} child {node {D}} child {node {E} child {node {H}} child {node {I}}}} child {node {C} child {node {F}} child {node {G}}};
+\end{tikzpicture} &
+\begin{tikzpicture}[smalltree, baseline=(current bounding box.south)]
+\node {A} child {node {B} child {node {D} child {node {H}} child[missing]} child {node {E}}} child {node {C} child {node {F}} child[missing]};
+\end{tikzpicture} \\[0.8em]
+\cb{1} full \quad \cb{0} complete & \cb{0} full \quad \cb{0} complete \\
+\end{tabular}
+\end{center}
+\ifanswers (Left: full, not complete: \lstinline|H|, \lstinline|I| are not as far left as possible. Right: neither: \lstinline|D| has one child, and level 2 is not full but level 3 is not empty.)\fi
+\end{question}
+
+\begin{question}
+\begin{lstlisting}
+void visit(BTNode<String> root) {
+    Deque<BTNode<String>> stack = new ArrayDeque<>();
+    stack.push(root);
+    while (!stack.isEmpty()) {
+        BTNode<String> node = stack.pop();
+        System.out.print(node.data + " ");
+        if (node.right != null) stack.push(node.right);
+        if (node.left != null) stack.push(node.left);
+    }
+}
+\end{lstlisting}
+
+In which order does \lstinline|visit| print the nodes of the tree rooted at \lstinline|root|? Select one.
+
+\smallskip
+\cb{1} preorder \qquad \cb{0} inorder \qquad \cb{0} postorder \qquad \cb{0} level order
+\end{question}
+
+\begin{question}
+In the statements below, $N$ is the number of nodes, values are distinct, and the height of a tree with a single node is 0.
+
+Exactly \textbf{2} of the following statements are true. Select them.
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item[\cb{0}] \lstinline|contains| on a BST with $N$ nodes runs in $O(\log N)$ time in the worst case
+\item[\cb{1}] a binary tree of height $h$ has at most $2^{h+1} - 1$ nodes
+\item[\cb{0}] when a node with two children is removed from a BST, its inorder predecessor can have two children
+\item[\cb{0}] in a BST, the node with the smallest value is a leaf
+\item[\cb{1}] in a BST, the node with the smallest value has no left child
+\end{itemize}
+\end{question}
+
+\begin{question}
+A general tree is stored with a \lstinline|TreeNode<E>| class in which each node has the fields \lstinline|data| and \lstinline|children|, a \lstinline|List<TreeNode<E>>| holding its children in order (an empty list for a leaf).
+
+\begin{lstlisting}
+TreeNode<String> mystery(TreeNode<String> node) {
+    TreeNode<String> best = node;
+    for (TreeNode<String> child : node.children) {
+        TreeNode<String> candidate = mystery(child);
+        if (candidate.children.size() > best.children.size())
+            best = candidate;
+    }
+    return best;
+}
+\end{lstlisting}
+
+\lstinline|root| is the root of the following general tree. What is \lstinline|mystery(root).data|?
+
+\begin{center}
+\begin{tikzpicture}[bintree, level 1/.style={sibling distance=8em}, level 2/.style={sibling distance=2.4em}]
+\node {P} child {node {Q} child {node {T}} child {node {U} child {node {X}} child {node {Y}} child {node {Z}}}} child {node {S} child {node {V}} child {node {W}} child {node {K}}};
+\end{tikzpicture}
+\end{center}
+
+\ans{Answer:}{0.6in} \ifanswers (U: a node with the most children; S has as many, but it is found later and \lstinline|>| does not replace U)\fi
+\end{question}
+
+\begin{question}
+The following method is meant to check whether a binary tree is a BST.
+
+\begin{lstlisting}
+boolean isBSTLocal(BTNode<Integer> node) {
+    if (node == null) return true;
+    if (node.left != null && node.left.data >= node.data) return false;
+    if (node.right != null && node.right.data <= node.data) return false;
+    return isBSTLocal(node.left) && isBSTLocal(node.right);
+}
+\end{lstlisting}
+
+Mark the trees on which it returns the \textbf{wrong} answer.
+
+\medskip
+\begin{center}
+\begin{tabular}{*{4}{>{\centering\arraybackslash}p{0.23\linewidth}}}
+\begin{tikzpicture}[smalltree, baseline=(current bounding box.south)]
+\node {50} child {node {30} child {node {20}} child {node {40}}} child {node {70}};
+\end{tikzpicture} &
+\begin{tikzpicture}[smalltree, baseline=(current bounding box.south)]
+\node {50} child {node {30} child {node {20}} child {node {60}}} child {node {70}};
+\end{tikzpicture} &
+\begin{tikzpicture}[smalltree, baseline=(current bounding box.south)]
+\node {50} child {node {30}} child {node {70} child {node {40}} child {node {80}}};
+\end{tikzpicture} &
+\begin{tikzpicture}[smalltree, baseline=(current bounding box.south)]
+\node {50} child {node {30} child {node {20}} child {node {10}}} child {node {70}};
+\end{tikzpicture} \\[0.8em]
+\cb{0} & \cb{1} & \cb{1} & \cb{0} \\
+\end{tabular}
+\end{center}
+\end{question}
+
+\begin{question}
+The following method should print every subset of the values \lstinline|v[i..]| that, added to \lstinline|sum|, gives exactly \lstinline|target|. All values in \lstinline|v| are positive, and \lstinline|chosen| is a single list, shared by all calls, holding the values used so far. Fill in the two blanks.
+
+\begin{lstlisting}
+void subsets(int[] v, int i, int sum, int target, List<Integer> chosen) {
+    if (sum == target) {
+        System.out.println(chosen);
+        return;
+    }
+    if (______(1)______) return;
+    chosen.add(v[i]);
+    ______(2)______;
+    chosen.remove(chosen.size() - 1);
+    subsets(v, i + 1, sum, target, chosen);
+}
+\end{lstlisting}
+
+\ans[0.4in]{(1)}{3in} \ifanswers (\lstinline!sum > target || i == v.length!)\fi
+\ans[0.4in]{(2)}{3in} \ifanswers (\lstinline|subsets(v, i+1, sum + v[i], target, chosen)|)\fi
+\end{question}
+
+\begin{question}
+(2 points) The values 60, 30, 85, 15, 45, 75, 95, 40, 50, 48 are added, in this order, to an empty BST. Then \lstinline|remove(60)|, \lstinline|remove(85)|, \lstinline|remove(75)| are called, in this order.
+A node with two children takes the value of its inorder predecessor (the largest value in its left subtree), which is then removed from the left subtree.
+
+Draw \textbf{two} trees: the tree after all the values are added, and the tree after all three removals. You do not need to draw the trees in between.
+
+\begin{answerspace}{4in}
+\ifanswers
+\begin{minipage}[t]{0.48\linewidth}
+after the additions\par\smallskip
+\begin{tikzpicture}[smalltree]
+\node {60} child {node {30} child {node {15}} child {node {45} child {node {40}} child {node {50} child {node {48}} child[missing]}}} child {node {85} child {node {75}} child {node {95}}};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+after all three removals\par\smallskip
+\begin{tikzpicture}[smalltree]
+\node {50} child {node {30} child {node {15}} child {node {45} child {node {40}} child {node {48}}}} child {node {95}};
+\end{tikzpicture}
+\end{minipage}
+
+\medskip
+(\lstinline|remove(60)|: predecessor 50 moves up, 48 takes its place; \lstinline|remove(85)|: predecessor 75, a leaf; \lstinline|remove(75)|: one child, 95 takes its place)
+\fi
+\end{answerspace}
+\end{question}
+
+\begin{question}
+(2 points) Write a recursive method \lstinline|Integer floor(BTNode<Integer> node, int x)| that returns the largest value \lstinline|<= x| in the BST rooted at \lstinline|node|, or \lstinline|null| if there is none.
+It must run in $O(H)$ time, where $H$ is the height of the tree: it follows a single path down from \lstinline|node|.
+
+\begin{answerspace}{3.5in}
+\vspace{1.2em}
+{\large\lstinline[basicstyle=\ttfamily]|Integer floor(BTNode<Integer> node, int x) {|}
+\ifanswers
+\begin{verbatim}
+    if (node == null) return null;
+    if (node.data == x) return node.data;
+    if (node.data > x) return floor(node.left, x);
+    // node.data < x: the answer, unless a larger one is on the right
+    Integer right = floor(node.right, x);
+    return right == null ? node.data : right;
+}
+\end{verbatim}
+\fi
+\end{answerspace}
+\end{question}

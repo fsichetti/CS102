@@ -1,0 +1,341 @@
+{\Large\bfseries Makeup Midterm Exam\par}
+\bigskip
+
+\fullname
+
+The exam contains 8 questions, worth 2 to 4 points each as marked. The total is 22 points and the score is out of 20 (so you still get full credit even if you lose up to 2 points).
+
+60 minutes. One handwritten A6 (or 4x6 index card) cheat sheet allowed, no printed material.
+Remember that your electronic devices should be silent and put away in your bag at all times.
+
+\bigskip
+\begin{center}\rule{0.4\linewidth}{0.4pt}\end{center}
+\bigskip
+
+\begin{question}
+(2 points) Consider the following class, and the code fragment below it, which runs inside a method.
+
+\begin{lstlisting}
+class Node {
+    int data;
+    Node next;
+    Node(int data, Node next) { this.data = data; this.next = next; }
+}
+\end{lstlisting}
+
+\begin{lstlisting}
+Node a = new Node(1, null);
+Node b = new Node(2, a);
+Node c = new Node(3, b);
+a.next = b;
+c.next = null;
+a = new Node(4, c);
+b = a;
+int d = a.next.data;
+\end{lstlisting}
+
+(a) Right after the last line is executed, which \lstinline|Node| objects can be garbage collected? Identify them by their \lstinline|data|.
+
+Answer: \underline{\hspace{2in}} \ifanswers (the nodes with data 1 and 2: they refer to each other, but no variable refers to either of them; \lstinline|a| and \lstinline|b| refer to 4, which refers to 3, and \lstinline|c| refers to 3)\fi
+
+\bigskip
+(b) Right after the last line is executed, mark where each of the following is stored.
+
+\begin{center}
+\begin{tabular}{@{}p{3.6in}cc@{}}
+\toprule
+ & Stack & Heap \\
+\midrule
+the variable \lstinline|c| & \cb{1} & \cb{0} \\
+the \lstinline|Node| object whose \lstinline|data| is 2 & \cb{0} & \cb{1} \\
+the field \lstinline|next| of the \lstinline|Node| whose \lstinline|data| is 4 & \cb{0} & \cb{1} \\
+the \lstinline|int| value 3, stored in the variable \lstinline|d| & \cb{1} & \cb{0} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\ifanswers (The node with data 2 is garbage, but it stays on the heap until it is collected.)\fi
+\end{question}
+
+\begin{question}
+(2 points) In each fragment below, \lstinline|x| holds $N$ elements before the fragment runs, and was declared as one of \lstinline|ArrayList<Integer> x|, \lstinline|LinkedList<Integer> x| or \lstinline|ArrayDeque<Integer> x|.
+
+\begin{minipage}[t]{0.48\linewidth}
+(A)
+\begin{lstlisting}
+for (int i = 0; i < N; i++)
+    x.add(0, i);
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+(B)
+\begin{lstlisting}
+while (x.size() > 1)
+    x.offer(x.poll() + x.poll());
+\end{lstlisting}
+\end{minipage}
+
+For each fragment and each declaration, write ``does not compile'' if the fragment does not compile, and otherwise the worst-case complexity of the whole fragment, as a function of $N$.
+
+\begin{center}
+\renewcommand{\arraystretch}{2}
+\begin{tabular}{@{}c|p{1.4in}|p{1.4in}|p{1.4in}@{}}
+ & \lstinline|ArrayList| & \lstinline|LinkedList| & \lstinline|ArrayDeque| \\
+\hline
+(A) & \ifanswers $O(N^2)$\fi & \ifanswers $O(N)$\fi & \ifanswers does not compile\fi \\
+\hline
+(B) & \ifanswers does not compile\fi & \ifanswers $O(N)$\fi & \ifanswers $O(N)$\fi \\
+\end{tabular}
+\end{center}
+
+\ifanswers (A: \lstinline|ArrayDeque| has no \lstinline|add(int, E)|; on \lstinline|ArrayList| each insertion at position 0 shifts all the elements, between $N$ and $2N - 1$ of them. B: \lstinline|ArrayList| has no \lstinline|offer|/\lstinline|poll|; each iteration removes one element in total, so there are $N - 1$ iterations, each $O(1)$.)\fi
+\end{question}
+
+\begin{question}
+(2 points) In a counting-out game, $n$ people, numbered 1 to $n$, stand in a circle.
+Starting from person 1, they count from 1 to $k$, going around the circle; the person who says $k$ leaves the circle.
+Counting restarts from 1 at the next person, and so on, until one person is left.
+For example, with $n = 5$ and $k = 2$ the people leave in the order 2, 4, 1, 5, so the last one is 3; with $n = 4$ and $k = 3$ they leave in the order 3, 2, 4, so the last one is 1.
+
+The method below returns the number of the last person left.
+
+\begin{lstlisting}
+int lastStanding(int n, int k) {
+    Deque<Integer> circle = new ArrayDeque<>();
+    for (int i = 1; i <= n; i++)
+        circle.______________;                      // (1)
+    while (circle.size() > 1) {
+        for (int j = 1; j < k; j++)
+            circle.addLast(circle.______________);  // (2)
+        circle.______________;                      // (3)
+    }
+    return circle.peekFirst();
+}
+\end{lstlisting}
+
+Fill in the blanks with methods of \lstinline|Deque|.
+
+(1): \lstinline|circle.|\underline{\hspace{2in}} \ifanswers (\lstinline|addLast(i)|)\fi
+
+\medskip
+(2): \lstinline|circle.|\underline{\hspace{2in}} \ifanswers (\lstinline|removeFirst()|)\fi
+
+\medskip
+(3): \lstinline|circle.|\underline{\hspace{2in}} \ifanswers (\lstinline|removeFirst()|)\fi
+
+\ifanswers (Also correct: \lstinline|offer(i)|, \lstinline|offerLast(i)|, \lstinline|add(i)| for (1); \lstinline|poll()|, \lstinline|pollFirst()|, \lstinline|remove()|, \lstinline|pop()| for (2) and (3). The front of the deque is the person who counts next.)\fi
+\end{question}
+
+\begin{question}
+(2 points) Consider the following class, and a comparator for it.
+
+\begin{lstlisting}
+class Task {
+    String name;
+    int priority;
+}
+
+class ByPriority implements Comparator<Task> { ... }   // priority, smallest first
+\end{lstlisting}
+
+The array \lstinline|tasks| below lists four tasks in order of arrival, written as (name, priority).
+It is sorted with \lstinline|ByPriority|.
+
+\begin{center}
+\lstinline|{(write, 2), (test, 1), (fix, 2), (plan, 1)}|
+\end{center}
+
+(a) Write the sorted array, if the algorithm used is stable.
+
+Answer: \underline{\hspace{3in}} \ifanswers \lstinline|test, plan, write, fix|\fi
+
+\bigskip
+(b) Write the sorted array, if the algorithm used is selection sort, as seen in class: each pass finds the smallest element of the unsorted part, using a strict \lstinline|<|, and swaps it with the first element of the unsorted part.
+
+Answer: \underline{\hspace{3in}} \ifanswers \lstinline|test, plan, fix, write| (pass 2 moves \lstinline|write| past \lstinline|fix|)\fi
+
+\bigskip
+(c) Mark the algorithms, among those seen in class, that are stable.
+
+\cb{1} bubble sort \qquad \cb{1} insertion sort \qquad \cb{0} selection sort \qquad \cb{1} merge sort
+\end{question}
+
+\begin{question}
+(3 points) An array holds $N + m$ distinct elements, with $1 \le m \le N$.
+Its first $N$ elements are sorted, and its last $m$ elements are in arbitrary order.
+For example, \lstinline|{1, 4, 6, 8, 9, 7, 2}| has $N = 5$ and $m = 2$.
+
+(a) What is the worst-case complexity of insertion sort on such an array, as a function of $N$ and $m$? Select one, and justify your answer briefly.
+
+\cb{0} $O(N)$ \qquad \cb{0} $O(m^2)$ \qquad \cb{0} $O(N + m)$ \qquad \cb{0} $O(N + m^2)$ \qquad \cb{1} $O(Nm)$
+
+\begin{answerspace}{1in}
+\ifanswers
+The first $N$ insertions cost $O(1)$ each: every element is already larger than the ones before it.
+Each of the last $m$ insertions moves the element past at most $N + m - 1 < 2N$ elements, and past at least $N$ of them if it is smaller than all the others.
+In total $O(N + mN) = O(Nm)$.
+\fi
+\end{answerspace}
+
+\bigskip
+(b) Describe how to sort such an array in $O(N + m \log m)$, using the algorithms seen in class. Justify the complexity.
+
+\begin{answerspace}{1in}
+\ifanswers
+Sort the last $m$ elements with merge sort: $O(m \log m)$.
+Then merge the two sorted parts, as in the merge step of merge sort: $O(N + m)$.
+In total $O(N + m \log m)$.
+\fi
+\end{answerspace}
+
+\bigskip
+(c) Let $N = 1{,}000{,}000$. For which values of $m$ would you expect insertion sort to be faster than merge sort on the whole array? Assume that the constants and low-order terms hidden in the two complexities are similar.
+
+Hint: $\log_2 N \approx 20$.
+
+Answer: \underline{\hspace{1.5in}} \ifanswers ($m < 20$, about: $N m$ vs. $N \log_2 N$)\fi
+\end{question}
+
+\begin{question}
+(3 points) A queue is implemented with two stacks, \lstinline|in| and \lstinline|out|, whose operations \lstinline|push|, \lstinline|pop| and \lstinline|isEmpty| are all $O(1)$.
+\lstinline|enqueue(e)| always pushes \lstinline|e| on \lstinline|in|.
+To \textbf{move} the elements from one stack to the other means: pop each element from the first stack and push it on the second one, until the first stack is empty.
+
+(a) Consider the following three strategies for \lstinline|dequeue()|, and select the one that returns the elements in the correct order and makes both \lstinline|enqueue| and \lstinline|dequeue| $O(1)$ amortized:
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item[\cb{0}] move the elements from \lstinline|in| to \lstinline|out|, pop from \lstinline|out| the element to return, then move the elements from \lstinline|out| back to \lstinline|in|;
+\item[\cb{1}] if \lstinline|out| is empty, move the elements from \lstinline|in| to \lstinline|out|; then pop from \lstinline|out| the element to return;
+\item[\cb{0}] if \lstinline|in| is not empty, move the elements from \lstinline|in| to \lstinline|out|; then pop from \lstinline|out| the element to return.
+\end{itemize}
+
+\ifanswers (Each element is pushed on \lstinline|in|, moved to \lstinline|out| and popped from \lstinline|out| once, so $N$ operations cost $O(N)$ in total; a single \lstinline|dequeue| can cost $O(N)$. The first strategy is correct but moves every element at every \lstinline|dequeue|; the third one puts newer elements on top of older ones in \lstinline|out|.)\fi
+
+\bigskip
+(b) The queue starts empty, and the following operations are performed, using the strategy you selected in (a):
+
+\begin{minipage}[t]{0.35\linewidth}
+\vspace{-\baselineskip}
+\begin{lstlisting}
+for (int i = 1; i <= 3; i++)
+    q.enqueue(i);
+q.dequeue();
+q.enqueue(4);
+q.enqueue(5);
+q.dequeue();
+q.dequeue();
+q.dequeue();
+q.enqueue(6);
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.6\linewidth}
+Write the values returned by the four calls to \lstinline|dequeue()|, in order, and the final contents of \lstinline|in| and \lstinline|out|, from bottom to top.
+\end{minipage}
+
+\begin{answerspace}{1.2in}
+\ifanswers
+\begin{verbatim}
+returned: 1, 2, 3, 4
+in: [6]    out: [5]          (bottom to top)
+With the other strategies, for follow-through credit:
+move back every time:   returned 1, 2, 3, 4;  in: [5, 6]   out: []
+move if in not empty:   returned 1, 4, 5, 2;  in: [6]      out: [3]
+\end{verbatim}
+\fi
+\end{answerspace}
+\end{question}
+
+\begin{question}
+(4 points) Consider the following recursive method.
+
+\begin{lstlisting}
+void printRec(int lo, int hi) {
+    if (lo > hi) return;
+    int mid = (lo + hi) / 2;
+    System.out.print(mid + " ");
+    printRec(lo, mid - 1);
+    printRec(mid + 1, hi);
+}
+\end{lstlisting}
+
+(a) What does \lstinline|printRec(1, 6)| print?
+
+Answer: \underline{\hspace{2.5in}} \ifanswers (\lstinline|3 1 2 5 4 6|)\fi
+
+\bigskip
+(b) Write a method \lstinline|printIter(int lo, int hi)| that prints exactly the same as \lstinline|printRec(lo, hi)|, for every \lstinline|lo| and \lstinline|hi|, without using recursion. Use a \lstinline|Deque| as a stack.
+
+Hint: a pair of \lstinline|int|s can be stored in the stack as an \lstinline|int[]| of length 2.
+
+\begin{answerspace}{2.8in}
+\ifanswers
+\begin{lstlisting}
+void printIter(int lo, int hi) {
+    Deque<int[]> stack = new ArrayDeque<>();
+    stack.push(new int[] {lo, hi});
+    while (!stack.isEmpty()) {
+        int[] r = stack.pop();
+        if (r[0] > r[1]) continue;
+        int mid = (r[0] + r[1]) / 2;
+        System.out.print(mid + " ");
+        stack.push(new int[] {mid + 1, r[1]});   // popped after the left half
+        stack.push(new int[] {r[0], mid - 1});
+    }
+}
+\end{lstlisting}
+The pushes are in the opposite order of the recursive calls.
+With the pushes in call order, \lstinline|printIter(1, 6)| would print \lstinline|3 5 6 4 1 2|.
+\fi
+\end{answerspace}
+\end{question}
+
+\begin{question}
+(4 points) A singly linked list has the following fields.
+
+\begin{lstlisting}
+public class MyLinkedList<E> {
+    private static class Node<E> {
+        E data;
+        Node<E> next;
+    }
+    private Node<E> head;    // first node, null if the list is empty
+    private Node<E> tail;    // last node, null if the list is empty
+    private int size;
+    ...
+}
+\end{lstlisting}
+
+Write the method \lstinline|public void removeAll(E x)|, which removes from the list every element equal to \lstinline|x| (according to \lstinline|equals|).
+For example, \lstinline|removeAll(3)| turns \lstinline|[3, 1, 3, 3, 2, 3]| into \lstinline|[1, 2]|.
+You can assume that the list contains no \lstinline|null| element.
+After the call, \lstinline|head|, \lstinline|tail| and \lstinline|size| must be correct.
+
+Your method must run in $O(N)$, and must not create any node nor change any \lstinline|data| field.
+
+Hint: first remove the elements equal to \lstinline|x| at the front of the list; then walk the list with a reference to the node \textbf{before} the one you are checking.
+
+\begin{answerspace}{3in}
+\ifanswers
+\begin{lstlisting}
+public void removeAll(E x) {
+    while (head != null && head.data.equals(x)) {
+        head = head.next;
+        size--;
+    }
+    if (head == null) {
+        tail = null;
+        return;
+    }
+    Node<E> prev = head;                 // prev.data is never equal to x
+    while (prev.next != null) {
+        if (prev.next.data.equals(x)) {
+            prev.next = prev.next.next;  // prev stays: check its new next
+            size--;
+        } else {
+            prev = prev.next;
+        }
+    }
+    tail = prev;
+}
+\end{lstlisting}
+\fi
+\end{answerspace}
+\end{question}

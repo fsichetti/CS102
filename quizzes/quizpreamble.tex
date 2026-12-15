@@ -15,6 +15,7 @@
 \usepackage{xcolor}
 \usepackage{parskip}
 \usepackage{tikz}
+\usepackage{comment}   % tagged questions in bank.tex
 
 % drawings of trees and graphs
 \tikzset{
@@ -69,6 +70,10 @@
 % lines with the same label width align with each other
 \newcommand{\ans}[3][0.9in]{\par\vspace{0.7em}\noindent\makebox[#1][l]{#2}\underline{\hspace{#3}}}
 
+% \qtag is printed after the question number (empty except in the bank's instructor view);
+% \ifskipsep suppresses the separator before the next question (after a heading)
+\def\qtag{}
+\newif\ifskipsep
 \newcounter{qnum}
 % separator rule between consecutive questions (none after the last one);
 % drawn as glue (\cleaders) so it is discarded instead of starting a new page
@@ -77,10 +82,11 @@
   \medskip}
 \newenvironment{question}{%
   \par\noindent
-  \ifnum\value{qnum}>0 \qsep\fi
+  \ifnum\value{qnum}>0 \ifskipsep\else\qsep\fi\fi
+  \global\skipsepfalse
   \stepcounter{qnum}%
   \begin{minipage}{\linewidth}
-  \noindent\textbf{\theqnum.}\enskip\ignorespaces
+  \noindent\textbf{\theqnum.}\enskip\qtag\ignorespaces
 }{%
   \end{minipage}\par
 }

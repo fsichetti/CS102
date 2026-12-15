@@ -1,0 +1,2376 @@
+% Question bank for the final exam and the review sessions. Not built directly:
+% review/all.tex (instructor view, every question with its tag) and
+% review/dec09.tex, dec11.tex, dec14.tex (handouts) \input it, after setting \selection.
+%
+% Every question is wrapped in exactly one tag environment:
+%   final   held back for the final exam, never shown to students
+%   dec09, dec11, dec14   practice handout of that review session
+% The tag environments come from the comment package: \begin{tag} and \end{tag}
+% must each stand alone on their line, with no indentation.
+%
+% Part 1: the final candidates, by topic. Part 2: the handouts, one section each,
+% with the problems in the order they are handed out.
+% \topic{...} headings are printed only in the instructor view.
+%
+% Final questions keep the exam format (points, fixed answer spaces).
+% Practice questions have no points and no answer spaces: their solution follows
+% the question, outside of it, so that it can break across pages.
+
+\def\allselection{all}
+\def\pendingtopic{}
+\newcommand{\topic}[1]{\gdef\pendingtopic{#1}}
+\newcommand{\printtopic}{%
+  \ifx\pendingtopic\empty\else
+    \par\bigskip\bigskip\noindent{\large\bfseries\pendingtopic}\par\nopagebreak\medskip\nopagebreak
+    \global\skipseptrue
+    \gdef\pendingtopic{}%
+  \fi}
+% #1 = tag (environment name), #2 = label in the instructor view;
+% a handout shows only its own tag, without topic headings
+\newcommand{\declaretag}[2]{%
+  \def\thistag{#1}%
+  \ifx\selection\allselection
+    \specialcomment{#1}{\printtopic\def\qtag{\textsf{[#2]}\enskip}}{}%
+  \else\ifx\selection\thistag
+    \specialcomment{#1}{}{}%
+  \else
+    \excludecomment{#1}%
+  \fi\fi}
+\declaretag{final}{final}
+\declaretag{dec09}{Dec 9}
+\declaretag{dec11}{Dec 11}
+\declaretag{dec14}{Dec 14}
+
+\newcommand{\solution}{\par\medskip\noindent\textbf{Solution.}\enskip}
+
+% ############################################################
+\topic{Complexity}
+% ############################################################
+
+\begin{final}
+\begin{question}
+An algorithm takes 2 seconds on an input of size $N = 1000$.
+Estimate how long it takes on an input of size $N = 4000$, on the same computer, if its worst-case complexity is:
+
+$O(N)$: \underline{\hspace{0.8in}} \quad
+$O(N^2)$: \underline{\hspace{0.8in}} \quad
+$O(N \log N)$: \underline{\hspace{0.8in}} \quad
+$O(2^N)$: \underline{\hspace{0.8in}}
+
+\ifanswers (8 s; 32 s; about 10 s, since $4 \cdot \log 4000 / \log 1000 \approx 4 \cdot 1.2$; $2 \cdot 2^{3000}$ s)\fi
+
+What assumptions are you making to compute these estimates?
+
+\begin{answerspace}{1in}
+\ifanswers
+That the running time is close to $c \cdot f(N)$ for both sizes: the bound is tight (big-O alone is only an upper bound), lower-order terms and constant overheads are negligible already at $N = 1000$, and both inputs are equally hard (for example, both worst cases).
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+In the statements below, $N$ is the number of elements in a data structure, and complexities are worst-case unless stated otherwise.
+
+Exactly \textbf{2} of the following statements are true. Select them.
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item[\cb{0}] if an operation is $O(1)$ amortized, every individual call to it takes $O(1)$ time in the worst case
+\item[\cb{1}] if every individual call to an operation takes $O(1)$ time in the worst case, then any sequence of calls to it is also $O(1)$ amortized per call
+\item[\cb{1}] an operation that is $O(1)$ amortized can still take $O(N)$ time on some individual calls
+\item[\cb{0}] if an operation is $O(1)$ amortized, then it is also $O(1)$ in the worst case
+\item[\cb{0}] an operation that is $O(N)$ in the worst case cannot be $O(1)$ amortized
+\end{itemize}
+\end{question}
+\end{final}
+
+% ############################################################
+\topic{Recursion}
+% ############################################################
+
+\begin{final}
+\begin{question}
+(4 points) Consider the following recursive methods, each called with a positive \lstinline|int n|.
+
+\begin{minipage}[t]{0.48\linewidth}
+\vspace{-\baselineskip}
+\begin{lstlisting}
+void fA(int n) {
+    if (n <= 1) return;
+    System.out.print(n + " ");
+    fA(n / 2);
+}
+\end{lstlisting}
+\begin{lstlisting}
+void fB(int n) {
+    if (n <= 1) return;
+    fB(n / 2);
+    fB(n / 2);
+    for (int i = 0; i < n; i++)
+        System.out.print(n + " ");
+}
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\vspace{-\baselineskip}
+\begin{lstlisting}
+void fC(int n) {
+    if (n <= 1) return;
+    for (int i = 0; i < n; i++)
+        System.out.print(n + " ");
+    fC(n - 1);
+}
+\end{lstlisting}
+\begin{lstlisting}
+void fD(int n) {
+    if (n <= 1) return;
+    fD(n / 2);
+    fD(n / 2);
+    System.out.print(n + " ");
+}
+\end{lstlisting}
+\end{minipage}
+
+(a) Write what each method prints when it is called with \lstinline|n = 4|.
+
+\bigskip
+(b) Write the worst-case complexity of each method, as a function of \lstinline|n|.
+
+Hint: Draw a tree diagram of the recursive calls: how many calls are there at each level, and how much does each call print? The number of values printed can help you estimate the work done.
+
+\begin{center}
+\renewcommand{\arraystretch}{2}
+\begin{tabular}{@{}c|p{3.2in}|p{1.3in}@{}}
+ & (a) output of the call with \lstinline|n = 4| & (b) complexity \\
+\hline
+\lstinline|fA| & \ifanswers \lstinline|4 2|\fi & \ifanswers $O(\log n)$\fi \\
+\hline
+\lstinline|fB| & \ifanswers \lstinline|2 2 2 2 4 4 4 4|\fi & \ifanswers $O(n \log n)$\fi \\
+\hline
+\lstinline|fC| & \ifanswers \lstinline|4 4 4 4 3 3 3 2 2|\fi & \ifanswers $O(n^2)$\fi \\
+\hline
+\lstinline|fD| & \ifanswers \lstinline|2 2 4|\fi & \ifanswers $O(n)$\fi \\
+\end{tabular}
+\end{center}
+
+\ifanswers
+\begin{verbatim}
+fA: one call per level, log n levels, O(1) each
+fB: level i: 2^i calls printing n/2^i values each = n per level, log n levels
+fC: n + (n-1) + ... + 2, one call per level
+fD: 1 + 2 + 4 + ... + n calls (about 2n), O(1) each
+\end{verbatim}
+\fi
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+Consider the following recursive method.
+
+\begin{lstlisting}
+void f(int n) {
+    if (n == 0) return;
+    f(n / 2);
+    System.out.print(n % 2);
+}
+\end{lstlisting}
+
+(a) What does \lstinline|f(13)| print?
+
+Answer: \underline{\hspace{1in}} \ifanswers (1101)\fi
+
+(b) What does \lstinline|f(n)| print, in general, for a positive \lstinline|n|?
+
+Answer: \underline{\hspace{3in}} \ifanswers (\lstinline|n| written in binary)\fi
+
+(c) What is the worst-case complexity of \lstinline|f(n)|, as a function of \lstinline|n|? Justify briefly.
+
+\begin{answerspace}{0.6in}
+\ifanswers
+$O(\log n)$: each call does $O(1)$ work and halves \lstinline|n|, so there are about $\log_2 n$ calls.
+\fi
+\end{answerspace}
+
+(d) What does \lstinline|f(13)| print if the last two lines of the method are swapped?
+
+Answer: \underline{\hspace{1in}} \ifanswers (1011: the digits in reverse order)\fi
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+(a) Write a recursive method \lstinline|boolean isSorted(int[] a)| that returns \lstinline|true| if \lstinline|a| is sorted in non-decreasing order.
+Use a helper method with an extra index parameter, and no loops.
+
+\begin{answerspace}{2in}
+\ifanswers
+\begin{lstlisting}
+boolean isSorted(int[] a) {
+    return isSorted(a, 0);
+}
+
+boolean isSorted(int[] a, int i) {
+    if (i >= a.length - 1) return true;
+    if (a[i] > a[i + 1]) return false;
+    return isSorted(a, i + 1);
+}
+\end{lstlisting}
+\fi
+\end{answerspace}
+
+(b) Your method throws a \lstinline|StackOverflowError| on a sorted array of 1,000,000 elements, while a recursive binary search on the same array does not. Why?
+
+\begin{answerspace}{0.9in}
+\ifanswers
+\lstinline|isSorted| has one stack frame per element, so about $10^6$ frames at the deepest point; the stack has room for much fewer.
+Binary search halves the range at each call, so it has about $\log_2 10^6 \approx 20$ frames at most.
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+% ############################################################
+\topic{References}
+% ############################################################
+
+\begin{final}
+\begin{question}
+(2 points) Consider the following code fragment, which runs inside a method.
+
+\begin{lstlisting}
+ArrayList<Integer> a = new ArrayList<>();
+a.add(1);
+a.add(2);
+ArrayList<Integer> b = a;
+ArrayList<Integer> c = new ArrayList<>(a);   // copy constructor
+b.add(3);
+c.set(0, 7);
+System.out.println(a + " " + b + " " + c);
+\end{lstlisting}
+
+(a) What does it print?
+
+Answer: \underline{\hspace{2.5in}} \ifanswers ([1, 2, 3] [1, 2, 3] [7, 2])\fi
+
+(b) Draw the stack and the heap at the end of the fragment: the variables, the \lstinline|ArrayList| objects, their arrays and the \lstinline|Integer| objects, with arrows for references.
+You do not need to draw the unused cells of the arrays.
+
+\begin{answerspace}{2.2in}
+\ifanswers
+\begin{verbatim}
+stack:  a -> L1    b -> L1    c -> L2
+
+L1 (ArrayList): size 3, array -> [ref->Integer(1), ref->Integer(2), ref->Integer(3)]
+L2 (ArrayList): size 2, array -> [ref->Integer(7), ref->Integer(2)]
+
+a and b refer to the same ArrayList object. The two arrays share
+the same Integer(2) object: the copy constructor copies references,
+not the Integer objects.
+\end{verbatim}
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+% ############################################################
+\topic{Sorting}
+% ############################################################
+
+\begin{final}
+\begin{question}
+Consider arrays of 5 distinct integers.
+
+(a) Give an array on which insertion sort shifts the largest possible number of elements. How many shifts does it do?
+
+Answer: \underline{\hspace{2in}} \ifanswers (\lstinline|{5, 4, 3, 2, 1}|, any reverse-sorted array: $0 + 1 + 2 + 3 + 4 = 10$ shifts)\fi
+
+(b) Does the number of comparisons done by selection sort depend on the order of the elements in the input? Justify briefly.
+
+\begin{answerspace}{0.7in}
+\ifanswers
+No: pass $i$ always scans the whole unsorted part, so it always does $4 + 3 + 2 + 1 = 10$ comparisons ($N(N-1)/2$ in general).
+\fi
+\end{answerspace}
+
+(c) An array of $N$ elements is sorted, except for its last element, which is the smallest. Which of the two algorithms would you use to sort it, and what is its complexity on this input?
+
+\begin{answerspace}{0.7in}
+\ifanswers
+Insertion sort, $O(N)$: every element except the last is inserted with one comparison and no shifts, and the last one is shifted past $N - 1$ elements. Selection sort is $O(N^2)$ on every input.
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+Selection sort swaps the smallest element of the unsorted part with the first element of the unsorted part; to find the smallest element it uses a strict \lstinline|<|.
+
+(a) Selection sort is not stable. Give an array of 3 elements on which it changes the relative order of two equal elements: write equal values with a label, as in \lstinline|2a|, \lstinline|2b|. Write the array after each pass.
+
+\begin{answerspace}{1in}
+\ifanswers
+\lstinline|{2a, 2b, 1}|. Pass 1: the smallest is 1, swapped with \lstinline|2a|: \lstinline|{1, 2b, 2a}|. Pass 2: the smallest of \lstinline|{2b, 2a}| is \lstinline|2b| (strict \lstinline|<|), already in place. Result \lstinline|{1, 2b, 2a}|.
+(Any example where a swap moves an element past another one equal to it.)
+\fi
+\end{answerspace}
+
+(b) Insertion sort is stable. Which part of the algorithm guarantees it?
+
+\begin{answerspace}{0.7in}
+\ifanswers
+The inner loop moves the current element left only past elements that are strictly greater (\lstinline|a[j] > current|): it stops at an equal element, so it never passes it.
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+Consider the following class.
+
+\begin{lstlisting}
+class Fraction implements Comparable<Fraction> {
+    int num;
+    int den;    // always > 0
+    ...
+}
+\end{lstlisting}
+
+(a) Write the method \lstinline|compareTo| of \lstinline|Fraction|, without using division.
+
+\begin{answerspace}{1in}
+\ifanswers
+\begin{lstlisting}
+public int compareTo(Fraction other) {
+    return Long.compare((long) num * other.den, (long) other.num * den);
+}
+\end{lstlisting}
+(Accept \lstinline|int| products, but discuss the overflow.)
+\fi
+\end{answerspace}
+
+(b) Why does your method need \lstinline|den > 0|?
+
+\begin{answerspace}{0.6in}
+\ifanswers
+$a/b < c/d$ is equivalent to $ad < cb$ only when $b \cdot d > 0$: multiplying both sides by a negative number reverses the inequality.
+\fi
+\end{answerspace}
+
+(c) What is wrong with \lstinline|return (int) ((double) num / den - (double) other.num / other.den);|?
+
+\begin{answerspace}{0.6in}
+\ifanswers
+The cast to \lstinline|int| truncates: for 1/2 and 1/4 the difference is 0.25, cast to 0, so the two fractions compare as equal.
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+% ############################################################
+\topic{Array-based lists}
+% ############################################################
+
+\begin{final}
+\begin{question}
+An array-based list starts empty with capacity 100. When an \lstinline|add(e)| finds the array full, \lstinline|grow()| allocates a new array with \textbf{100 more} cells (instead of twice as many) and copies the elements into it.
+
+(a) How many elements are copied in total by $N$ calls to \lstinline|add(e)|? Give the complexity, as a function of $N$, and the amortized cost of one call.
+
+\begin{answerspace}{1in}
+\ifanswers
+The array grows when the size is $100, 200, 300, \dots$: in total $100 + 200 + \dots + 100k$ copies, with $100k < N$, that is about $N^2 / 200$. $O(N^2)$ in total, $O(N)$ amortized per call.
+\fi
+\end{answerspace}
+
+(b) A colleague says: ``growing by 100 cells copies 100 times less often than growing by 1 cell, so it is good enough''. What would you answer?
+
+\begin{answerspace}{0.8in}
+\ifanswers
+It only divides the total cost by a constant: it is still $O(N^2)$. To get $O(1)$ amortized the capacity has to grow by a constant factor (for example 2, or 1.5), so that the copies form a geometric series bounded by $c \cdot N$.
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+(2 points) An array-based list doubles its capacity when \lstinline|add(e)| finds the array full. To save memory, it also halves its capacity when \lstinline|removeLast()| leaves the array exactly half full (\lstinline|size == data.length / 2|).
+
+(a) Give a sequence of operations, starting from a full list of $N$ elements, in which every operation takes $O(N)$ time.
+
+\begin{answerspace}{1in}
+\ifanswers
+\lstinline|add|, \lstinline|removeLast|, \lstinline|add|, \lstinline|removeLast|, \dots: the \lstinline|add| grows the array to capacity $2N$ (copying $N$ elements), the \lstinline|removeLast| brings the size back to $N$ and shrinks the array to $N$ (copying $N$ elements), and so on.
+\fi
+\end{answerspace}
+
+(b) Change the shrinking rule, so that \lstinline|add| and \lstinline|removeLast| are both $O(1)$ amortized. Justify briefly.
+
+\begin{answerspace}{1.4in}
+\ifanswers
+Halve the capacity when the array is a quarter full (\lstinline|size == data.length / 4|).
+Right after any resize the array is half full, so before the next resize there must be at least capacity/2 adds (to fill it) or capacity/4 removals (to reach a quarter).
+The next resize copies at most capacity elements, which spread over at least capacity/4 operations is $O(1)$ per operation.
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+% ############################################################
+\topic{Linked lists}
+% ############################################################
+
+\begin{final}
+\begin{question}
+A singly linked list has the following fields.
+
+\begin{lstlisting}
+public class MyLinkedList<E> {
+    private static class Node<E> {
+        E data;
+        Node<E> next;
+    }
+    private Node<E> head;    // first node, null if the list is empty
+    private Node<E> tail;    // last node, null if the list is empty
+    private int size;
+    ...
+}
+\end{lstlisting}
+
+(a) Write the method \lstinline|public void reverse()|, which reverses the order of the elements.
+Your method must run in $O(N)$, and must not create any node nor change any \lstinline|data| field.
+
+\begin{answerspace}{2.4in}
+\ifanswers
+\begin{lstlisting}
+public void reverse() {
+    Node<E> prev = null;
+    Node<E> cur = head;
+    tail = head;
+    while (cur != null) {
+        Node<E> next = cur.next;    // saved before cur.next changes
+        cur.next = prev;
+        prev = cur;
+        cur = next;
+    }
+    head = prev;
+}
+\end{lstlisting}
+\fi
+\end{answerspace}
+
+(b) How would you reverse a \textbf{doubly} linked list, with the same constraints?
+
+\begin{answerspace}{0.6in}
+\ifanswers
+Swap \lstinline|prev| and \lstinline|next| in every node, then swap \lstinline|head| and \lstinline|tail|.
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+A doubly linked list has fields \lstinline|head|, \lstinline|tail| and \lstinline|size|, and its nodes have fields \lstinline|data|, \lstinline|prev| and \lstinline|next|.
+
+(a) Write the method \lstinline|private Node<E> node(int i)|, which returns the node at position \lstinline|i| (with \lstinline|0 <= i < size|), starting from the end of the list that is closer to it.
+
+\begin{answerspace}{2.2in}
+\ifanswers
+\begin{lstlisting}
+private Node<E> node(int i) {
+    Node<E> cur;
+    if (i < size / 2) {
+        cur = head;
+        for (int k = 0; k < i; k++) cur = cur.next;
+    } else {
+        cur = tail;
+        for (int k = size - 1; k > i; k--) cur = cur.prev;
+    }
+    return cur;
+}
+\end{lstlisting}
+\fi
+\end{answerspace}
+
+(b) What is the worst-case complexity of \lstinline|node(i)|, as a function of $N$? And of a loop that calls \lstinline|node(i)| for every \lstinline|i| from \lstinline|0| to \lstinline|size - 1|?
+
+\begin{answerspace}{0.8in}
+\ifanswers
+\lstinline|node(i)|: $O(N)$ (about $N/2$ steps for the middle position).
+The loop: $O(N^2)$, since the steps add up to about $2 \cdot (0 + 1 + \dots + N/2) \approx N^2/4$: walking from the nearer end only halves the cost. An iterator does it in $O(N)$.
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+% ############################################################
+\topic{Iterators}
+% ############################################################
+
+\begin{final}
+\begin{question}
+(2 points) A singly linked list \lstinline|MyLinkedList<E>| has the fields \lstinline|head| (first node), \lstinline|tail| (last node) and \lstinline|size|; its nodes have the fields \lstinline|data| and \lstinline|next|.
+The following inner class of \lstinline|MyLinkedList<E>| is an iterator over its elements, from first to last, which also supports \lstinline|remove()|.
+
+\begin{lstlisting}[numbers=left,numberstyle=\tiny,xleftmargin=2em]
+private class Itr implements Iterator<E> {
+    private Node<E> current = head;    // node holding the next element to return
+    private Node<E> last = null;       // node returned by the last next()
+    private Node<E> prev = null;       // node before last
+
+    public boolean hasNext() { return current != null; }
+
+    public E next() {
+        if (!hasNext()) throw new NoSuchElementException();
+        prev = last;
+        last = current;
+        current = current.next;
+        return last.data;
+    }
+
+    // removes the element returned by the last call to next()
+    public void remove() {
+        if (last == null) throw new IllegalStateException();
+        if (last == head) {
+            head = current;
+        } else {
+            prev.next = current;
+        }
+        if (last == tail) tail = current;
+        last = null;
+        size--;
+    }
+}
+\end{lstlisting}
+
+\lstinline|last| is \lstinline|null| before the first call to \lstinline|next()| and right after a \lstinline|remove()|; \lstinline|prev| is \lstinline|null| if \lstinline|last| is the first node.
+
+The class contains two bugs, one in \lstinline|next()| and one in \lstinline|remove()|: each of them makes the list incorrect, or throws an exception, in some cases.
+For each bug, give the line number and write the corrected line.
+
+Hint: trace by hand what happens on the list \lstinline|[1, 2, 3]| if you remove \lstinline|2| and then \lstinline|3|.
+
+Bug in \lstinline|next()|: line \underline{\hspace{0.5in}}, corrected: \underline{\hspace{2.6in}}
+\ifanswers (line 10: \lstinline|if (last != null) prev = last;|)\fi
+
+\medskip
+Bug in \lstinline|remove()|: line \underline{\hspace{0.5in}}, corrected: \underline{\hspace{2.6in}}
+\ifanswers (line 24: \lstinline|if (last == tail) tail = prev;|)\fi
+
+\ifanswers (Line 10: right after a \lstinline|remove()|, \lstinline|prev| is already the node before the next one returned, so it must not change; otherwise removing 2 and then 3 calls \lstinline|prev.next| on \lstinline|null|. Line 24: when the last node is removed, the new tail is the node before it; \lstinline|current| is \lstinline|null| there.)\fi
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+(2 points) Write a class \lstinline|Range| that implements \lstinline|Iterable<Integer>|, so that
+
+\begin{lstlisting}
+for (int x : new Range(2, 11, 3))
+    System.out.print(x + " ");
+\end{lstlisting}
+
+prints \lstinline|2 5 8|: the constructor \lstinline|Range(int start, int end, int step)| takes \lstinline|step > 0|, and the iteration goes from \lstinline|start| (included) to \lstinline|end| (excluded) in steps of \lstinline|step|.
+
+\begin{answerspace}{3.4in}
+\ifanswers
+\begin{lstlisting}
+class Range implements Iterable<Integer> {
+    private int start, end, step;
+
+    Range(int start, int end, int step) {
+        this.start = start; this.end = end; this.step = step;
+    }
+
+    public Iterator<Integer> iterator() { return new RangeItr(); }
+
+    private class RangeItr implements Iterator<Integer> {
+        private int next = start;    // next value to return
+
+        public boolean hasNext() { return next < end; }
+
+        public Integer next() {
+            if (!hasNext()) throw new NoSuchElementException();
+            int e = next;
+            next += step;
+            return e;
+        }
+    }
+}
+\end{lstlisting}
+\fi
+\end{answerspace}
+
+How much memory does \lstinline|new Range(0, 1000000, 1)| use, compared to an \lstinline|ArrayList| holding the same values?
+
+Answer: \underline{\hspace{3in}} \ifanswers ($O(1)$ vs. $O(N)$: the values are computed, never stored)\fi
+\end{question}
+\end{final}
+
+% ############################################################
+\topic{Stacks, queues, deques}
+% ############################################################
+
+\begin{final}
+\begin{question}
+(2 points) The following \lstinline|grow()| method of an \lstinline|ArrayQueue| (circular array, fields \lstinline|data|, \lstinline|front|, \lstinline|size|) is called by \lstinline|enqueue| when the array is full.
+
+\begin{lstlisting}
+private void grow() {
+    E[] newData = (E[]) new Object[2 * data.length];
+    for (int i = 0; i < size; i++)
+        newData[i] = data[i];
+    data = newData;
+}
+\end{lstlisting}
+
+(a) Starting from an empty queue with capacity 4, give a sequence of \lstinline|enqueue| and \lstinline|dequeue| calls after which some \lstinline|dequeue()| returns a wrong element. Explain what goes wrong.
+
+\begin{answerspace}{1.6in}
+\ifanswers
+\lstinline|enqueue| 1, 2, 3; \lstinline|dequeue()|; \lstinline|enqueue| 4, 5, 6.
+Before the grow: \lstinline|[5, 2, 3, 4]|, \lstinline|front = 1|. After: \lstinline|[5, 2, 3, 4, null, null, null, null]| with \lstinline|front| still 1, and 6 goes to cell 5.
+The dequeues return 2, 3, 4, \lstinline|null|, 6: 5 is lost, since it was stored before \lstinline|front| (the queue wrapped around).
+The bug shows only when the queue wraps around at the time of the grow.
+\fi
+\end{answerspace}
+
+(b) Fix the method.
+
+\begin{answerspace}{1.2in}
+\ifanswers
+\begin{lstlisting}
+    for (int i = 0; i < size; i++)
+        newData[i] = data[(front + i) % data.length];
+    data = newData;
+    front = 0;
+\end{lstlisting}
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+(2 points) Design a class \lstinline|BrowserHistory|, with a constructor \lstinline|BrowserHistory(String home)| and the following methods, all running in $O(1)$ time in the \textbf{worst case}.
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item \lstinline|current()|: returns the page currently shown (initially \lstinline|home|);
+\item \lstinline|visit(String url)|: shows \lstinline|url|; the pages that could be reached with \lstinline|forward()| are forgotten;
+\item \lstinline|back()|: shows the previous page (does nothing if there is none);
+\item \lstinline|forward()|: undoes the last \lstinline|back()| (does nothing if there is nothing to undo).
+\end{itemize}
+
+Describe the fields of your class (type and initialization), how each method works, and why it achieves the intended complexity. You do not need to write code.
+
+\begin{answerspace}{3.6in}
+\ifanswers
+\begin{verbatim}
+Fields: String current = home;
+        LinkedStack<String> backPages = new LinkedStack<>();
+        LinkedStack<String> forwardPages = new LinkedStack<>();
+
+current(): return current.
+visit(url): backPages.push(current); current = url;
+            forwardPages = new LinkedStack<>();
+back():     if backPages is empty, return;
+            forwardPages.push(current); current = backPages.pop().
+forward():  if forwardPages is empty, return;
+            backPages.push(current); current = forwardPages.pop().
+
+Every method does a constant number of O(1) stack operations.
+Worst case: a linked stack, since push on an array-based stack is
+only O(1) amortized. Forgetting the forward pages by popping them one
+by one would be O(N): replacing the stack is O(1), and the garbage
+collector frees the old nodes.
+\end{verbatim}
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+(2 points) Design a class \lstinline|HitCounter| that counts the hits on a web page in the last 60 seconds.
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item \lstinline|hit(int t)|: records a hit at time \lstinline|t| (in seconds);
+\item \lstinline|count(int t)|: returns the number of hits at times from \lstinline|t - 59| to \lstinline|t|.
+\end{itemize}
+The values of \lstinline|t| passed to the two methods, taken together, never decrease.
+Both methods must run in $O(1)$ \textbf{amortized} time.
+
+(a) Describe your design: fields, how each method works, and why it achieves the intended complexity.
+
+\begin{answerspace}{2.2in}
+\ifanswers
+\begin{verbatim}
+Field: Queue<Integer> times = new ArrayDeque<>();  (times of the hits, oldest first)
+
+hit(t):   times.offer(t).
+count(t): while (!times.isEmpty() && times.peek() <= t - 60) times.poll();
+          return times.size().
+
+Each time is offered once and polled at most once, so N calls do O(N)
+work in total: O(1) amortized. A single count can be O(N) (many old
+hits removed at once). Since t never decreases, a hit removed by count
+would be too old for every later call too.
+\end{verbatim}
+\fi
+\end{answerspace}
+
+(b) If the page gets thousands of hits per second, the queue can get large. How would you change the design so that it uses $O(1)$ memory, and both methods run in $O(1)$ in the worst case?
+
+\begin{answerspace}{1.2in}
+\ifanswers
+Store one entry per second instead of one per hit: a queue of (time, number of hits) pairs, where \lstinline|hit(t)| increments the last pair if its time is \lstinline|t|. The queue holds at most 60 pairs, so the loop in \lstinline|count| polls at most 60 of them. Keeping a running total of the hits in the queue makes \lstinline|count| return it directly. (Also correct: two circular arrays of 60 cells, indexed by \lstinline|t % 60|, holding the time and the count of each second.)
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+% ############################################################
+\topic{Hashing}
+% ############################################################
+
+\begin{final}
+\begin{question}
+In the statements below, $M$ is the number of buckets of a hash table.
+
+Exactly \textbf{2} of the following statements are true. Select them.
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item[\cb{1}] if there are more possible keys than buckets, some two keys have the same index
+\item[\cb{0}] a good hash function gives no collisions
+\item[\cb{1}] \lstinline|new Object().hashCode()| may give different values in two different runs of the same program, and this does not break a \lstinline|HashMap|
+\item[\cb{0}] a hash function that returns a random number at every call is a good hash function, since it spreads the keys evenly over the buckets
+\item[\cb{0}] for any \lstinline|int h|, \lstinline|Math.abs(h) % M| is in \lstinline|0..M-1|
+\end{itemize}
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+\lstinline|P| has two \lstinline|int| fields \lstinline|x| and \lstinline|y|, which can be changed. Its \lstinline|equals| returns \lstinline|true| exactly when both fields are equal, and its \lstinline|hashCode()| returns \lstinline|31 * x + y|. What does the following code fragment print?
+
+Assume that the hash codes 33 and 157 correspond to different buckets of the \lstinline|HashSet|.
+
+\begin{lstlisting}
+Set<P> s = new HashSet<>();
+P p = new P(1, 2);
+s.add(p);
+p.x = 5;
+System.out.print(s.contains(p) + " " + s.contains(new P(1, 2)) + " " + s.size());
+\end{lstlisting}
+
+Answer: \underline{\hspace{2in}} \ifanswers (false false 1: \lstinline|p| is in the bucket of 33; the first search looks in the bucket of 157, the second finds \lstinline|p| in the bucket of 33, but it is no longer equal to \lstinline|P(1, 2)|)\fi
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+\lstinline|ChainedHashMap<K, V>| is a \lstinline|Map| implementation using separate chaining (fields \lstinline|table|, the array of chains, and \lstinline|size|; \lstinline|index(key)| is the index of the chain of \lstinline|key|).
+The following \lstinline|put| has a bug: it does not check whether \lstinline|key| is already in the map.
+
+\begin{lstlisting}
+public V put(K key, V value) {
+    int i = index(key);
+    table[i] = new Node<>(key, value, table[i]);    // at the front of chain i
+    size++;
+    if (size > MAX_LOAD * table.length) rehash();
+    return null;
+}
+\end{lstlisting}
+
+Starting from an empty map, \lstinline|put(k, 1)| and then \lstinline|put(k, 2)| are called. Which statement is true (select one)?
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item[\cb{0}] \lstinline|get(k)| returns 1
+\item[\cb{1}] \lstinline|size()| returns 2
+\item[\cb{0}] after \lstinline|remove(k)|, \lstinline|get(k)| returns \lstinline|null|
+\item[\cb{0}] the second \lstinline|put| throws a \lstinline|NullPointerException|
+\end{itemize}
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+A hash table uses linear probing, has $M = 7$ buckets, and \mbox{\lstinline|hash(k) = k|}. Starting from an empty table, the keys 9, 16, 3, 23 are inserted in this order. Then \lstinline|remove(16)| is implemented by simply setting the bucket of 16 to empty (no tombstones).
+
+After the removal, mark the calls that return a \textbf{wrong} result.
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item[\cb{0}] \lstinline|get(9)|
+\item[\cb{1}] \lstinline|get(3)|
+\item[\cb{1}] \lstinline|get(23)|
+\item[\cb{0}] \lstinline|get(16)|
+\end{itemize}
+\end{question}
+\end{final}
+
+% ############################################################
+\topic{Trees and binary search trees}
+% ############################################################
+
+\begin{final}
+\begin{question}
+\begin{lstlisting}
+int mystery(BTNode<Integer> node) {
+    if (node == null) return 0;
+    return mystery(node.left) + mystery(node.right) + size(node) - 1;
+}
+\end{lstlisting}
+
+\lstinline|size(node)| returns the number of nodes in the tree rooted at \lstinline|node|. Exactly \textbf{one} of the following describes what \lstinline|mystery(root)| returns, for every binary tree. Select it.
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item[\cb{0}] the number of edges of the tree
+\item[\cb{1}] the sum of the depths of all the nodes
+\item[\cb{0}] the sum of the heights of all the nodes
+\item[\cb{0}] the number of nodes times the height of the tree
+\end{itemize}
+\ifanswers (\lstinline|size(node) - 1| is the number of descendants of \lstinline|node|: each node is counted once for each of its ascendants, that is, depth times.)\fi
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+\begin{lstlisting}
+int mystery(BTNode<Integer> node) {
+    if (node == null) return 0;
+    return 1 + Math.min(mystery(node.left), mystery(node.right));
+}
+\end{lstlisting}
+
+Exactly \textbf{one} of the following describes what \lstinline|mystery(root)| returns, for every binary tree. Select it.
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item[\cb{0}] the height of the tree, plus 1
+\item[\cb{0}] the number of leaves of the tree
+\item[\cb{0}] the number of nodes on a shortest path from the root to a leaf
+\item[\cb{1}] the largest $k$ such that all levels $0, 1, \ldots, k - 1$ hold the maximum possible number of nodes
+\end{itemize}
+\ifanswers (A root whose only child is a leaf: it returns 1, while the shortest root-to-leaf path has 2 nodes.)\fi
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+(2 points) Design a class \lstinline|Departures| for the trains leaving a station. No two trains leave at the same minute. It supports three methods, that should run in $O(\log N)$ time, where $N$ is the number of trains (on average, for operations on hash tables).
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item \lstinline|add(String train, int minute)|: train \lstinline|train| leaves at \lstinline|minute| (minutes after midnight);
+\item \lstinline|cancel(String train)|: removes the train \lstinline|train|;
+\item \lstinline|next(int minute)|: returns the first train leaving at \lstinline|minute| or later, or \lstinline|null| if there is none.
+\end{itemize}
+
+Your answer should briefly outline what fields you would have in your data structure (their type and how they are initialized), how the three methods work, and why they achieve the intended complexity. You do not need to write code.
+
+\begin{answerspace}{4.5in}
+\ifanswers
+\begin{verbatim}
+Fields: Map<String, Integer> minuteOf = new HashMap<>()       (train -> minute)
+        TreeMap<Integer, String> trainAt = new TreeMap<>()    (minute -> train)
+
+add(train, minute): minuteOf.put(train, minute); trainAt.put(minute, train)
+cancel(train):      Integer m = minuteOf.remove(train);
+                    if (m != null) trainAt.remove(m)
+next(minute):       Integer m = trainAt.ceilingKey(minute)  (smallest >= minute)
+                    return m == null ? null : trainAt.get(m)
+
+TreeMap is a balanced BST: put, remove, ceilingKey, get are O(log N).
+HashMap: O(1) on average.
+
+Not O(log N): only the TreeMap (cancel must search all minutes, O(N));
+only the HashMap (next must scan all trains, O(N)).
+\end{verbatim}
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+% ############################################################
+\topic{Backtracking}
+% ############################################################
+
+\begin{final}
+\begin{question}
+(2 points) The method below should print every way of writing \lstinline|n| as a sum of positive integers, each way once, with its terms in non-increasing order. \lstinline|parts| is a single list, shared by all calls, holding the terms chosen so far, and \lstinline|max| is the largest term allowed next. The first call is \lstinline|partitions(n, n, new ArrayList<>())|.
+
+\begin{lstlisting}
+void partitions(int n, int max, List<Integer> parts) {
+    if (n == 0) {
+        System.out.println(parts);
+        return;
+    }
+    for (int p = ______(1)______; p >= 1; p--) {
+        parts.add(p);
+        ______(2)______;
+        ______(3)______;
+    }
+}
+\end{lstlisting}
+
+(a) Fill in the three blanks.
+
+\ans[0.4in]{(1)}{3in} \ifanswers (\lstinline|Math.min(n, max)|)\fi
+\ans[0.4in]{(2)}{3in} \ifanswers (\lstinline|partitions(n - p, p, parts)|)\fi
+\ans[0.4in]{(3)}{3in} \ifanswers (\lstinline|parts.remove(parts.size() - 1)|)\fi
+
+\medskip
+(b) What does \lstinline|partitions(4, 4, new ArrayList<>())| print, in order?
+
+\begin{answerspace}{1in}
+\ifanswers
+\lstinline|[4]|, \lstinline|[3, 1]|, \lstinline|[2, 2]|, \lstinline|[2, 1, 1]|, \lstinline|[1, 1, 1, 1]|, one per line.
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+% ############################################################
+\topic{Graphs}
+% ############################################################
+
+\begin{final}
+\begin{question}
+(2 points) The following BFS also records, for each node, the node it was reached from.
+
+\begin{lstlisting}
+Map<Character, Character> parent = new HashMap<>();
+
+void bfs(char start) {
+    Set<Character> visited = new HashSet<>();
+    Queue<Character> queue = new ArrayDeque<>();
+    visited.add(start);
+    queue.add(start);
+    while (!queue.isEmpty()) {
+        char u = queue.remove();
+        for (char v : adj.get(u)) {
+            if (!visited.contains(v)) {
+                visited.add(v);
+                parent.put(v, u);
+                queue.add(v);
+            }
+        }
+    }
+}
+\end{lstlisting}
+
+An undirected graph has the following adjacency lists; \lstinline|adj| maps each node to its adjacency list, and neighbors are visited in the order in which they appear in it.
+
+\begin{center}
+\begin{tabular}{@{}m{0.4\linewidth}>{\centering\arraybackslash}m{0.55\linewidth}@{}}
+\begin{tabular}{ll}
+A: [B, C, D] & B: [A, E] \\
+C: [A, E, F] & D: [A, F] \\
+E: [B, C, G] & F: [C, D, H] \\
+G: [E, H] & H: [F, G] \\
+\end{tabular}
+&
+\begin{tikzpicture}[graph, x=1.2cm, y=1cm]
+\node (A) at (0, 1) {A};
+\node (B) at (1, 2) {B};
+\node (C) at (1, 1) {C};
+\node (D) at (1, 0) {D};
+\node (E) at (2, 1.5) {E};
+\node (F) at (2, 0.5) {F};
+\node (G) at (3, 1.5) {G};
+\node (H) at (3, 0.5) {H};
+\draw (A) -- (B) (A) -- (C) (A) -- (D) (B) -- (E) (C) -- (E) (C) -- (F) (D) -- (F) (E) -- (G) (F) -- (H) (G) -- (H);
+\end{tikzpicture}
+\end{tabular}
+\end{center}
+\smallskip
+
+After \lstinline|bfs('H')|, what is the parent of each node? Then write the shortest path from H to A obtained from the parents.
+
+\medskip
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|l|*{7}{c|}}
+\hline
+node & A & B & C & D & E & F & G \\
+\hline
+parent & \makebox[2em]{\ifanswers C\fi} & \makebox[2em]{\ifanswers E\fi} & \makebox[2em]{\ifanswers F\fi} & \makebox[2em]{\ifanswers F\fi} & \makebox[2em]{\ifanswers G\fi} & \makebox[2em]{\ifanswers H\fi} & \makebox[2em]{\ifanswers H\fi} \\
+\hline
+\end{tabular}
+\end{center}
+\medskip
+
+\ans[1.3in]{Path from H to A:}{2in} \ifanswers (H F C A)\fi
+\end{question}
+\end{final}
+
+\begin{final}
+\begin{question}
+(2 points) The following BFS also records, for each node, the node it was reached from.
+
+\begin{lstlisting}
+Map<Character, Character> parent = new HashMap<>();
+
+void bfs(char start) {
+    Set<Character> visited = new HashSet<>();
+    Queue<Character> queue = new ArrayDeque<>();
+    visited.add(start);
+    queue.add(start);
+    while (!queue.isEmpty()) {
+        char u = queue.remove();
+        for (char v : adj.get(u)) {
+            if (!visited.contains(v)) {
+                visited.add(v);
+                parent.put(v, u);
+                queue.add(v);
+            }
+        }
+    }
+}
+\end{lstlisting}
+
+An undirected graph has the following adjacency lists; \lstinline|adj| maps each node to its adjacency list, and neighbors are visited in the order in which they appear in it.
+
+\begin{center}
+\begin{tabular}{@{}m{0.4\linewidth}>{\centering\arraybackslash}m{0.55\linewidth}@{}}
+\begin{tabular}{ll}
+A: [D, B] & B: [A, C, E] \\
+C: [B, F] & D: [A, E, G] \\
+E: [B, D, H] & F: [C, H] \\
+G: [D, H] & H: [E, F, G] \\
+\end{tabular}
+&
+\begin{tikzpicture}[graph, x=1.2cm, y=1cm]
+\node (A) at (0, 2) {A};
+\node (B) at (1, 2) {B};
+\node (C) at (2, 2) {C};
+\node (D) at (0, 1) {D};
+\node (E) at (1, 1) {E};
+\node (F) at (2, 1) {F};
+\node (G) at (0, 0) {G};
+\node (H) at (1, 0) {H};
+\draw (A) -- (D) (A) -- (B) (B) -- (C) (B) -- (E) (C) -- (F) (D) -- (E) (D) -- (G) (E) -- (H) (F) -- (H) (G) -- (H);
+\end{tikzpicture}
+\end{tabular}
+\end{center}
+\smallskip
+
+After \lstinline|bfs('A')|, what is the parent of each node? Then write the shortest path from A to H obtained from the parents.
+
+\medskip
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|l|*{7}{c|}}
+\hline
+node & B & C & D & E & F & G & H \\
+\hline
+parent & \makebox[2em]{\ifanswers A\fi} & \makebox[2em]{\ifanswers B\fi} & \makebox[2em]{\ifanswers A\fi} & \makebox[2em]{\ifanswers D\fi} & \makebox[2em]{\ifanswers C\fi} & \makebox[2em]{\ifanswers D\fi} & \makebox[2em]{\ifanswers E\fi} \\
+\hline
+\end{tabular}
+\end{center}
+\medskip
+
+\ans[1.3in]{Path from A to H:}{2in} \ifanswers (A D E H)\fi
+\end{question}
+\end{final}
+
+% ############################################################
+\topic{Heaps}
+% ############################################################
+
+\begin{final}
+\begin{question}
+(2 points) Values arrive one at a time. Design a class with two methods: \lstinline|add(int x)| records a new value, and \lstinline|kth()| returns the $k$-th largest value recorded so far ($k$ is fixed in the constructor, and \lstinline|kth()| is only called after at least $k$ values).
+\lstinline|add| must run in $O(\log k)$, \lstinline|kth| in $O(1)$, and the class must use $O(k)$ memory, however many values arrive.
+
+Hint: \lstinline|java.util.PriorityQueue<Integer>| is a min-heap: \lstinline|add| and \lstinline|poll| (which removes the smallest value) run in $O(\log n)$, \lstinline|peek| in $O(1)$.
+
+Describe the fields of your class (type and initialization), how each method works, and why it achieves the intended complexity. You do not need to write code.
+
+\begin{answerspace}{3in}
+\ifanswers
+\begin{verbatim}
+Field: PriorityQueue<Integer> heap = new PriorityQueue<>();
+       the k largest values so far (fewer, at the start)
+
+add(x): heap.add(x); if (heap.size() > k) heap.poll();
+kth():  return heap.peek();
+
+The answer is the smallest of the k largest values, and so is the value
+to drop when a larger one arrives: both are at the root of a min-heap.
+O(log k): the heap never holds more than k + 1 values. Memory O(k).
+(A max-heap would have the smallest value among its leaves: O(k) to find.)
+\end{verbatim}
+\fi
+\end{answerspace}
+\end{question}
+\end{final}
+
+% ############################################################
+\topic{Handout: Dec 9}
+% ############################################################
+
+\begin{dec09}
+\begin{question}
+$n$ people, numbered $0, \ldots, n - 1$, must be split into two teams; some pairs of people refuse to be in the same team. In the graph \lstinline|g|, an edge connects every such pair: \lstinline|g.nodeCount()| returns $n$, and \lstinline|g.neighbors(v)| returns the list of the neighbors of \lstinline|v|.
+
+Write \lstinline|boolean twoTeams(Graph g)|, which tells whether a split exists, in $O(n + m)$.
+Hint: put the first person in team 0. Where must their neighbors go?
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+boolean twoTeams(Graph g) {
+    int n = g.nodeCount();
+    int[] team = new int[n];
+    Arrays.fill(team, -1);                     // no team yet
+    for (int s = 0; s < n; s++) {
+        if (team[s] != -1) continue;
+        team[s] = 0;                           // a new component: any team works
+        Queue<Integer> queue = new ArrayDeque<>();
+        queue.add(s);
+        while (!queue.isEmpty()) {
+            int u = queue.remove();
+            for (int v : g.neighbors(u)) {
+                if (team[v] == -1) {
+                    team[v] = 1 - team[u];     // the other team
+                    queue.add(v);
+                } else if (team[v] == team[u]) {
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
+}
+\end{lstlisting}
+The team of \lstinline|s| decides the team of every node of its component: each choice is forced, so a conflict means that no split exists. The outer loop starts a BFS in every component.
+\fi
+\end{dec09}
+
+\begin{dec09}
+\begin{question}
+A building is a grid \lstinline|char[][] grid| of $R \times C$ cells: \lstinline|'#'| is a wall, \lstinline|'.'| a free cell, and \lstinline|'E'| an exit (there can be many). From a cell you can move to an adjacent free cell or exit: up, down, left or right.
+\lstinline|nearestExit(grid)| returns an \lstinline|int[][]| holding, for every cell, the fewest moves to reach some exit, and \lstinline|-1| for walls and for cells that cannot reach any exit.
+
+\begin{center}
+\begin{tabular}{@{}c@{\qquad}c@{}}
+\ttfamily
+\begin{tabular}{cccc}
+E & . & . & \# \\
+. & \# & . & . \\
+. & . & . & E \\
+\end{tabular}
+&
+\begin{tabular}{rrrr}
+0 & 1 & 2 & $-1$ \\
+1 & $-1$ & 2 & 1 \\
+2 & 2 & 1 & 0 \\
+\end{tabular}
+\end{tabular}
+\end{center}
+
+(a) What is the complexity of running one BFS from each free cell? And one BFS from each exit, keeping the smallest distance for each cell?
+
+(b) Write \lstinline|int[][] nearestExit(char[][] grid)| in $O(RC)$, with a single BFS.
+Hint: what happens if the queue starts with more than one cell?
+\end{question}
+\ifanswers
+\solution
+(a) One BFS costs $O(RC)$. From each free cell: $O((RC)^2)$. From each of the $X$ exits: $O(X \cdot RC)$, which is again $O((RC)^2)$ when there are many exits.
+\begin{lstlisting}
+int[][] nearestExit(char[][] grid) {
+    int R = grid.length, C = grid[0].length;
+    int[][] dist = new int[R][C];
+    for (int[] row : dist) Arrays.fill(row, -1);
+    Queue<int[]> queue = new ArrayDeque<>();      // cells, as {row, column}
+    for (int r = 0; r < R; r++)
+        for (int c = 0; c < C; c++)
+            if (grid[r][c] == 'E') {              // every exit starts at distance 0
+                dist[r][c] = 0;
+                queue.add(new int[]{r, c});
+            }
+    int[][] moves = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+    while (!queue.isEmpty()) {
+        int[] cell = queue.remove();
+        for (int[] m : moves) {
+            int nr = cell[0] + m[0], nc = cell[1] + m[1];
+            if (nr < 0 || nr >= R || nc < 0 || nc >= C) continue;
+            if (grid[nr][nc] == '#' || dist[nr][nc] != -1) continue;
+            dist[nr][nc] = dist[cell[0]][cell[1]] + 1;
+            queue.add(new int[]{nr, nc});
+        }
+    }
+    return dist;
+}
+\end{lstlisting}
+It is the BFS from an extra node connected to every exit, after its first step, with all distances one less.
+\fi
+\end{dec09}
+
+\begin{dec09}
+\begin{question}
+An array of $N$ distinct values is \textbf{$k$-sorted} if every element is at most $k$ positions away from its position in the sorted array. Insertion sort sorts it in $O(Nk)$.
+
+(a) Write \lstinline|void sortKSorted(int[] a, int k)|, which sorts a $k$-sorted array in $O(N \log k)$, using a \lstinline|PriorityQueue<Integer>|.
+Hint: which positions of \lstinline|a| can hold the smallest value?
+
+(b) Compare it with insertion sort. When would you still choose insertion sort?
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+void sortKSorted(int[] a, int k) {
+    PriorityQueue<Integer> heap = new PriorityQueue<>();
+    int out = 0;                          // next position to fill
+    for (int i = 0; i < a.length; i++) {
+        heap.add(a[i]);
+        if (heap.size() > k) a[out++] = heap.poll();
+    }
+    while (!heap.isEmpty()) a[out++] = heap.poll();
+}
+\end{lstlisting}
+It writes \lstinline|a[out]| only after reading \lstinline|a[out + k]|, so it never overwrites a value it has not read yet. The heap holds at most $k + 1$ values: $O(\log k)$ per operation. The value that belongs at position \lstinline|out| is in one of the positions \lstinline|out| to \lstinline|out + k|, all already in the heap when \lstinline|a[out]| is written.
+
+(b) For a small $k$, both are about $O(N)$, and insertion sort needs no extra memory, while the heap needs $O(k)$. For a large $k$ the heap wins: $\log k$ instead of $k$.
+\fi
+\end{dec09}
+
+\begin{dec09}
+\begin{question}
+A chain of nodes of the class below is given by its first node, and it is sorted if its values never decrease.
+
+\begin{lstlisting}
+class Node {
+    int data;
+    Node next;
+    Node(int data, Node next) { this.data = data; this.next = next; }
+}
+\end{lstlisting}
+
+(a) Write \lstinline|Node mergeAll(List<Node> lists)|, which receives the first nodes of $k$ sorted chains, with $N$ nodes in total, and returns the first node of one sorted chain with all of them. It must relink the existing nodes, and run in $O(N \log k)$.
+Hint: a \lstinline|PriorityQueue<Node>| can be created with a \lstinline|Comparator<Node>|. Which nodes does it need to hold?
+
+(b) Another method merges the first two chains, then merges the result with the third one, and so on. What is its complexity, for $k$ chains of $N/k$ nodes each?
+
+(c) A third method merges the chains in pairs, then merges the results in pairs, and so on, until one chain is left. What is its complexity?
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+class ByData implements Comparator<Node> {
+    public int compare(Node x, Node y) { return Integer.compare(x.data, y.data); }
+}
+
+Node mergeAll(List<Node> lists) {
+    // the first node of each chain not merged yet
+    PriorityQueue<Node> heap = new PriorityQueue<>(new ByData());
+    for (Node first : lists)
+        if (first != null) heap.add(first);
+    Node before = new Node(0, null);    // placeholder before the first node
+    Node last = before;
+    while (!heap.isEmpty()) {
+        Node n = heap.poll();           // the smallest of the first nodes
+        last.next = n;
+        last = n;
+        if (n.next != null) heap.add(n.next);
+    }
+    return before.next;
+}
+\end{lstlisting}
+The heap holds at most one node per chain, at most $k$: each of the $N$ nodes is added and polled once, $O(\log k)$ each.
+
+(b) The $i$-th merge walks $i \cdot N/k$ nodes: $N/k \cdot (2 + 3 + \dots + k)$, that is $O(Nk)$.
+
+(c) Each round walks all $N$ nodes once and halves the number of chains: $\log k$ rounds, $O(N \log k)$, as with the heap.
+\fi
+\end{dec09}
+
+\begin{dec09}
+\begin{question}
+An undirected graph has the nodes $0, \ldots, n - 1$; \lstinline|g.nodeCount()| returns $n$, and \lstinline|g.neighbors(v)| returns the list of the neighbors of \lstinline|v|.
+
+Write \lstinline|long[] countShortest(Graph g, int s)|, which returns, for every node \lstinline|v|, the number of different shortest paths from \lstinline|s| to \lstinline|v| (0 if \lstinline|v| cannot be reached). It should run in $O(n + m)$.
+For example, with the edges \lstinline|0-1|, \lstinline|0-2|, \lstinline|1-3|, \lstinline|2-3|, \lstinline|countShortest(g, 0)| returns \lstinline|[1, 1, 1, 2]|.
+Hint: modify the BFS that computes the distances. Through which nodes can a shortest path to \lstinline|v| arrive?
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+long[] countShortest(Graph g, int s) {
+    int n = g.nodeCount();
+    int[] dist = new int[n];
+    Arrays.fill(dist, -1);
+    long[] count = new long[n];
+    Queue<Integer> queue = new ArrayDeque<>();
+    dist[s] = 0;
+    count[s] = 1;
+    queue.add(s);
+    while (!queue.isEmpty()) {
+        int u = queue.remove();
+        for (int v : g.neighbors(u)) {
+            if (dist[v] == -1) {                 // reached for the first time
+                dist[v] = dist[u] + 1;
+                count[v] = count[u];
+                queue.add(v);
+            } else if (dist[v] == dist[u] + 1) { // another shortest path, through u
+                count[v] += count[u];
+            }
+        }
+    }
+    return count;
+}
+\end{lstlisting}
+A shortest path to \lstinline|v| arrives from a neighbor \lstinline|u| with \lstinline|dist[u] == dist[v] - 1|: \lstinline|count[v]| is the sum of \lstinline|count[u]| over those neighbors. BFS removes the nodes in order of distance, so all of them have been removed, and have added their count, before \lstinline|v| is.
+(\lstinline|long|: a chain of $k$ squares has $2^k$ shortest paths from one end to the other.)
+\fi
+\end{dec09}
+
+\begin{dec09}
+\begin{question}
+\lstinline|Meeting| has two \lstinline|int| fields \lstinline|start| and \lstinline|end|: a meeting takes the interval $[\mathit{start}, \mathit{end})$, so one ending at 10 and one starting at 10 can use the same room.
+Given $N$ meetings, sorted by \lstinline|start|, we want the fewest rooms in which they can all take place, with no two overlapping meetings in the same room.
+
+Write \lstinline|int rooms(List<Meeting> meetings)| in $O(N \log N)$, using a \lstinline|PriorityQueue<Integer>| of the times at which the rooms in use become free.
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+int rooms(List<Meeting> meetings) {
+    PriorityQueue<Integer> ends = new PriorityQueue<>();   // when each room is free
+    for (Meeting m : meetings) {
+        if (!ends.isEmpty() && ends.peek() <= m.start)
+            ends.poll();                                    // that room is free again
+        ends.add(m.end);
+    }
+    return ends.size();
+}
+\end{lstlisting}
+Every meeting either reuses a room (\lstinline|poll| then \lstinline|add|) or opens a new one (\lstinline|add|), so the size of the heap is the number of rooms. $N$ operations on a heap of at most $N$ values: $O(N \log N)$. A new room is opened only when all the rooms in use hold meetings that have not ended: these and the new one overlap at its start, so that many rooms are really needed.
+\fi
+\end{dec09}
+
+\begin{dec09}
+\begin{question}
+A social network keeps its friendships in a \lstinline|Map<String, Set<String>> friends|: \lstinline|friends.get(p)| holds the friends of \lstinline|p|, and friendship goes both ways.
+\lstinline|suggest(p, k)| returns the $k$ people with the most friends in common with \lstinline|p|, among those who are not \lstinline|p| and not already friends of \lstinline|p| (fewer if there are not enough).
+
+Describe how \lstinline|suggest| works: the data structures it uses, and its complexity, as a function of $d$, the largest number of friends of one person, and of $k$. You do not need to write code.
+\end{question}
+\ifanswers
+\solution
+\begin{verbatim}
+Map<String, Integer> common = new HashMap<>();   candidate -> friends in common
+    for each friend f of p:
+        for each friend q of f:
+            if q is not p and not friends.get(p).contains(q):
+                common.put(q, common.getOrDefault(q, 0) + 1)
+    At most d * d steps, O(1) each on average: O(d^2).
+
+    The k largest counts: a min-heap of at most k candidates, ordered by
+    their count, as for the k-th largest value: add each candidate, and
+    poll when the heap holds k + 1. At most d^2 candidates: O(d^2 log k).
+    Then poll the k left (smallest first) and reverse them.
+    Total: O(d^2 log k). Sorting all the candidates: O(d^2 log d).
+\end{verbatim}
+\fi
+\end{dec09}
+
+\begin{dec09}
+\begin{question}
+A university lists the prerequisites of its courses in a \lstinline|Map<String, List<String>> prereq|: \lstinline|prereq.get(c)| holds the courses that must be taken before \lstinline|c|, and every course is a key, even with no prerequisites. For example:
+
+\begin{center}
+\lstinline|CS201: [CS102, MATH120]|\qquad
+\lstinline|CS102: [CS101]|\qquad
+\lstinline|CS101: []|\qquad
+\lstinline|MATH120: []|
+\end{center}
+
+(a) Describe this as a graph: what are the nodes and the edges, and are the edges directed? When is it impossible to take all the courses?
+
+(b) Write \lstinline|List<String> plan(Map<String, List<String>> prereq)|, which returns the courses in an order where every course comes after all its prerequisites, or \lstinline|null| if there is no such order. For the example, \lstinline|[CS101, CS102, MATH120, CS201]| is one answer.
+Hint: a DFS that adds a course to the order after all its prerequisites. Keep track of the courses on the current path of the DFS.
+
+(c) Why is a single set of visited courses not enough? Give an example.
+\end{question}
+\ifanswers
+\solution
+(a) One node per course, and a directed edge from each course to each of its prerequisites. All the courses can be taken exactly when the graph has no cycle: on a cycle, every course must come before itself.
+\begin{lstlisting}
+List<String> order;
+Set<String> done;      // courses already in order, with all their prerequisites
+Set<String> onPath;    // courses on the current path of the DFS
+
+List<String> plan(Map<String, List<String>> prereq) {
+    order = new ArrayList<>();
+    done = new HashSet<>();
+    onPath = new HashSet<>();
+    for (String c : prereq.keySet())
+        if (!visit(c, prereq)) return null;
+    return order;
+}
+
+// adds c and its prerequisites to order; false if it finds a cycle
+boolean visit(String c, Map<String, List<String>> prereq) {
+    if (done.contains(c)) return true;
+    if (onPath.contains(c)) return false;     // c is its own prerequisite
+    onPath.add(c);                            // choose
+    for (String p : prereq.get(c))
+        if (!visit(p, prereq)) return false;  // explore
+    onPath.remove(c);                         // undo
+    done.add(c);
+    order.add(c);                             // after all its prerequisites
+    return true;
+}
+\end{lstlisting}
+$O(n + m)$: each course is finished once, and each list of prerequisites is walked once.
+
+(c) Meeting a course again does not always mean a cycle. If \lstinline|A| needs \lstinline|B| and \lstinline|C|, and \lstinline|B| needs \lstinline|C|, the DFS meets \lstinline|C| twice, and there is no cycle: \lstinline|C| is done. There is a cycle only if the course met again is still on the current path.
+\fi
+\end{dec09}
+
+\begin{dec09}
+\begin{question}
+Each line of a file describes a person in a room: a name, the language they speak, and the languages they understand besides it (they understand the one they speak too). The people in the room can translate for each other: a message from $A$ reaches $B$ through a chain of people $A = P_0, P_1, \ldots, P_k = B$ in the room, where each $P_{i+1}$ understands the language $P_i$ speaks, and repeats the message in their own. Two people can \textbf{converse} if a message can go from each of them to the other.
+We want the fewest people who must leave the room, so that every two people left can converse, using only the people left as translators.
+For example, with the lines below, Eve can converse with Ann through Bob, but Dan cannot converse with anyone: nobody else understands \lstinline|de|. Only Dan must leave.
+
+\begin{center}
+\lstinline|Ann en fr|\qquad
+\lstinline|Bob fr en|\qquad
+\lstinline|Cat en fr|\qquad
+\lstinline|Dan de en fr|\qquad
+\lstinline|Eve fr|
+\end{center}
+
+(a) The lines are given as a \lstinline|List<String> lines|, and the people are numbered $0, \ldots, n - 1$ in the order of the lines. What is the graph? Write the code that builds its adjacency lists, \lstinline|List<List<Integer>> adj|, using a \lstinline|Set<String>| of the languages each person understands.
+
+(b) Write \lstinline|int fewestToLeave(List<List<Integer>> adj)|.
+Hint: take the people who can converse with one given person. Can they still converse with each other if everyone else leaves?
+\end{question}
+\ifanswers
+\solution
+(a) The people are the nodes, with an edge from \lstinline|i| to \lstinline|j| if \lstinline|j| understands the language \lstinline|i| speaks. It is directed: Ann $\to$ Dan (Dan understands \lstinline|en|), but not Dan $\to$ Ann. A message from \lstinline|i| reaches \lstinline|j| if there is a path from \lstinline|i| to \lstinline|j|.
+\begin{lstlisting}
+int n = lines.size();
+String[] speaks = new String[n];
+List<Set<String>> understands = new ArrayList<>();
+for (int i = 0; i < n; i++) {
+    String[] parts = lines.get(i).split(" ");   // name, spoken, understood...
+    speaks[i] = parts[1];
+    Set<String> u = new HashSet<>();
+    for (int j = 1; j < parts.length; j++) u.add(parts[j]);   // the spoken one too
+    understands.add(u);
+}
+List<List<Integer>> adj = new ArrayList<>();
+for (int i = 0; i < n; i++) {
+    adj.add(new ArrayList<>());
+    for (int j = 0; j < n; j++)
+        if (j != i && understands.get(j).contains(speaks[i]))
+            adj.get(i).add(j);                   // j understands i
+}
+\end{lstlisting}
+\begin{lstlisting}
+int fewestToLeave(List<List<Integer>> adj) {
+    int n = adj.size();
+    boolean[][] reach = new boolean[n][n];       // reach[s][v]: s reaches v
+    for (int s = 0; s < n; s++) {                // a BFS from each person
+        Queue<Integer> queue = new ArrayDeque<>();
+        reach[s][s] = true;
+        queue.add(s);
+        while (!queue.isEmpty()) {
+            int u = queue.remove();
+            for (int v : adj.get(u))
+                if (!reach[s][v]) {
+                    reach[s][v] = true;
+                    queue.add(v);
+                }
+        }
+    }
+    int best = 0;
+    for (int a = 0; a < n; a++) {
+        int group = 0;                           // people who can converse with a
+        for (int b = 0; b < n; b++)
+            if (reach[a][b] && reach[b][a]) group++;
+        best = Math.max(best, group);
+    }
+    return n - best;
+}
+\end{lstlisting}
+Two people who can converse with \lstinline|a| can converse with each other through \lstinline|a|. A chain between two of them only passes through people who can also converse with \lstinline|a| (anyone on it can reach \lstinline|a|, and be reached from \lstinline|a|), so everyone else can leave without breaking any chain. $n$ BFSs, each $O(n + m)$ with $m \le n^2$: $O(n^3)$. (These groups are the strongly connected components of the graph.)
+\fi
+\end{dec09}
+
+\begin{dec09}
+\begin{question}
+The same room as in the previous problem, but now nobody translates: two people can converse only if each of them understands the language the other speaks. Again, we want the fewest people who must leave the room, so that every two people left can converse.
+With the same lines, Ann, Bob and Cat can all converse with each other, but Eve can no longer converse with Ann, so two people must leave: Dan and Eve.
+
+(a) The lines are given as a \lstinline|List<String> lines|, and the people are numbered $0, \ldots, n - 1$ in the order of the lines. Write the code that builds \lstinline|boolean[][] canTalk|, where \lstinline|canTalk[i][j]| tells whether \lstinline|i| and \lstinline|j| can converse, using a \lstinline|Set<String>| of the languages each person understands. What is this, as a graph?
+
+(b) Write \lstinline|int fewestToLeave()|, which uses \lstinline|canTalk| to find the largest group of people who can all converse with each other, with backtracking, and returns how many people are not in it.
+Hint: decide for each person, in order, whether they stay or leave. When can a person stay? When is it pointless to continue, given the largest group found so far?
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+int n = lines.size();
+String[] speaks = new String[n];
+List<Set<String>> understands = new ArrayList<>();
+for (int i = 0; i < n; i++) {
+    String[] parts = lines.get(i).split(" ");   // name, spoken, understood...
+    speaks[i] = parts[1];
+    Set<String> u = new HashSet<>();
+    for (int j = 1; j < parts.length; j++) u.add(parts[j]);   // the spoken one too
+    understands.add(u);
+}
+boolean[][] canTalk = new boolean[n][n];
+for (int i = 0; i < n; i++)
+    for (int j = 0; j < n; j++)
+        canTalk[i][j] = understands.get(j).contains(speaks[i])
+                     && understands.get(i).contains(speaks[j]);
+\end{lstlisting}
+An undirected graph, given by its adjacency matrix: the people are the nodes, and two people who can converse are joined by an edge. The people left in the room must form a group where every two nodes are joined by an edge.
+\begin{lstlisting}
+int best;    // size of the largest group found so far
+
+int fewestToLeave() {
+    best = 0;
+    grow(0, new ArrayList<>());
+    return canTalk.length - best;
+}
+
+// people 0..i-1 are decided; group holds those who stay
+void grow(int i, List<Integer> group) {
+    if (group.size() + (canTalk.length - i) <= best) return;   // cannot beat best
+    if (i == canTalk.length) {
+        best = group.size();
+        return;
+    }
+    boolean fits = true;                   // can i converse with everyone in group?
+    for (int g : group)
+        if (!canTalk[g][i]) fits = false;
+    if (fits) {
+        group.add(i);                      // choose: i stays
+        grow(i + 1, group);                // explore
+        group.remove(group.size() - 1);    // undo
+    }
+    grow(i + 1, group);                    // i leaves
+}
+\end{lstlisting}
+The search is exponential in the worst case, and no fast method is known: any graph can come from such a file (give each person a language of their own, and let them understand the languages of their neighbors), and finding the largest group of nodes all joined to each other is a hard problem on general graphs.
+\fi
+\end{dec09}
+
+\begin{dec09}
+\begin{question}
+A scheduler keeps tasks (distinct \lstinline|String|s), each with an \lstinline|int| priority, in a max-heap stored in an array. It supports \lstinline|add(task, p)|, \lstinline|removeMax()|, which removes and returns the task with the highest priority, and \lstinline|change(task, p)|, which gives a new priority to a task already in the heap. All three must run in $O(\log N)$ (on average, for operations on hash tables).
+
+(a) \lstinline|java.util.PriorityQueue| has \lstinline|remove(Object o)|. Why would \lstinline|change| implemented as \lstinline|remove| followed by \lstinline|add| cost $O(N)$?
+
+(b) Describe your design: fields, and how \lstinline|change| works.
+Hint: what does \lstinline|change| need to find in $O(1)$, and when does that information change?
+\end{question}
+\ifanswers
+\solution
+(a) The heap order says nothing about where a given task is: \lstinline|remove(o)| has to search the array for it, $O(N)$, before removing it in $O(\log N)$.
+\begin{verbatim}
+(b) Fields: String[] heap, int size                  the tasks, as a max-heap
+            Map<String, Integer> priority = new HashMap<>()
+            Map<String, Integer> position = new HashMap<>()  task -> its index
+
+Every swap of two tasks in heap also updates their two entries in
+position (and add, removeMax put or remove one entry): O(1) on average.
+
+change(task, p): i = position.get(task); old = priority.get(task);
+                 priority.put(task, p);
+                 if p > old: move the task up, swapping it with its parent
+                             while its parent has a lower priority;
+                 if p < old: move it down, as in heapify.
+One path of the tree: O(log N) swaps, each O(1) on average.
+\end{verbatim}
+\fi
+\end{dec09}
+
+\begin{dec09}
+\begin{question}
+\lstinline|int[][] cost| gives the cost, at least 0, of each cell of a grid of $R \times C$ cells. A path goes from the top-left cell to the bottom-right one, moving up, down, left or right; its cost is the sum of the costs of its cells, both ends included. We want the cheapest path.
+
+(a) Why does BFS not find it? Give a small grid as an example.
+
+(b) Replace the queue of BFS with a \lstinline|PriorityQueue| of entries (cost so far, cell), ordered by cost. Write \lstinline|int cheapest(int[][] cost)|.
+Hint: a cell can be added to the priority queue several times, each time with a lower cost; when an entry is removed, it may be out of date.
+
+(c) If every cost is 0 or 1, a \lstinline|Deque| is enough instead of a priority queue. How?
+\end{question}
+\ifanswers
+\solution
+(a) BFS finds the path with the fewest cells, not the cheapest one. On the grid \lstinline|{{0, 9, 0}, {0, 0, 0}}|, both paths of 4 cells to the bottom-right corner are shortest for BFS, but going right first costs 9 and going down first costs 0.
+\begin{lstlisting}
+class Entry implements Comparable<Entry> {
+    int cost, r, c;
+    Entry(int cost, int r, int c) { this.cost = cost; this.r = r; this.c = c; }
+    public int compareTo(Entry o) { return Integer.compare(cost, o.cost); }
+}
+
+int cheapest(int[][] cost) {
+    int R = cost.length, C = cost[0].length;
+    int[][] best = new int[R][C];                // cheapest cost found so far
+    for (int[] row : best) Arrays.fill(row, Integer.MAX_VALUE);
+    PriorityQueue<Entry> pq = new PriorityQueue<>();
+    best[0][0] = cost[0][0];
+    pq.add(new Entry(cost[0][0], 0, 0));
+    int[][] moves = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+    while (!pq.isEmpty()) {
+        Entry e = pq.poll();
+        if (e.cost > best[e.r][e.c]) continue;  // out of date
+        if (e.r == R - 1 && e.c == C - 1) return e.cost;
+        for (int[] m : moves) {
+            int nr = e.r + m[0], nc = e.c + m[1];
+            if (nr < 0 || nr >= R || nc < 0 || nc >= C) continue;
+            int newCost = e.cost + cost[nr][nc];
+            if (newCost < best[nr][nc]) {
+                best[nr][nc] = newCost;
+                pq.add(new Entry(newCost, nr, nc));
+            }
+        }
+    }
+    return best[R - 1][C - 1];
+}
+\end{lstlisting}
+(This is Dijkstra's algorithm.) At most 4 entries per cell: $O(RC \log(RC))$.
+
+(c) Moving into a cell of cost 0 adds it at the front of the deque, into a cell of cost 1 at the back. The deque then always holds cells of cost $d$ at the front and $d + 1$ at the back, so the front is always a cheapest one, as in the priority queue: $O(RC)$.
+\fi
+\end{dec09}
+
+% ############################################################
+\topic{Handout: Dec 11}
+% ############################################################
+
+\begin{dec11}
+\begin{question}
+Design a class \lstinline|Auction| that keeps the bids of an auction. Each bidder has at most one bid at a time, and no two bids have the same amount. It supports three methods, that should run in $O(\log N)$ time, where $N$ is the number of bids (on average, for operations on hash tables).
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item \lstinline|bid(String bidder, int amount)|: sets the bid of \lstinline|bidder|, replacing their previous bid if they have one;
+\item \lstinline|withdraw(String bidder)|: removes the bid of \lstinline|bidder|;
+\item \lstinline|winner()|: returns the bidder with the highest bid, or \lstinline|null| if there are no bids.
+\end{itemize}
+
+Describe your fields (type and initialization), how the three methods work, and why they achieve the intended complexity. You do not need to write code.
+\end{question}
+\ifanswers
+\solution
+\begin{verbatim}
+Fields: Map<String, Integer> bidOf = new HashMap<>()         (bidder -> amount)
+        TreeMap<Integer, String> bidderAt = new TreeMap<>()   (amount -> bidder)
+
+bid(bidder, amount): Integer old = bidOf.put(bidder, amount);
+                     if (old != null) bidderAt.remove(old);
+                     bidderAt.put(amount, bidder)
+withdraw(bidder):    Integer old = bidOf.remove(bidder);
+                     if (old != null) bidderAt.remove(old)
+winner():            bidderAt.isEmpty() ? null : bidderAt.get(bidderAt.lastKey())
+
+TreeMap is a balanced BST: put, remove, lastKey, get are O(log N).
+HashMap: O(1) on average.
+
+Forgetting to remove the old amount leaves a stale bid that can win.
+Not O(log N): only the HashMap (winner scans all bids, O(N)).
+\end{verbatim}
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+A string of \lstinline|(| and \lstinline|)| is \textbf{balanced} if every \lstinline|)| closes an earlier \lstinline|(|, and every \lstinline|(| is closed. For example, the balanced strings with 3 pairs are \lstinline|((()))|, \lstinline|(()())|, \lstinline|(())()|, \lstinline|()(())|, \lstinline|()()()|.
+
+Write \lstinline|void balanced(int n, int open, int close, StringBuilder seq, List<String> out)|, which adds to \lstinline|out| every balanced string with \lstinline|n| pairs that starts with \lstinline|seq|; \lstinline|open| and \lstinline|close| count the parentheses of each kind in \lstinline|seq|. It must never build a string that cannot be completed into a balanced one.
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+void balanced(int n, int open, int close, StringBuilder seq, List<String> out) {
+    if (seq.length() == 2 * n) {
+        out.add(seq.toString());
+        return;
+    }
+    if (open < n) {                           // a ( is possible while some are left
+        seq.append('(');                      // choose
+        balanced(n, open + 1, close, seq, out);   // explore
+        seq.deleteCharAt(seq.length() - 1);   // undo
+    }
+    if (close < open) {                       // a ) must close an open (
+        seq.append(')');
+        balanced(n, open, close + 1, seq, out);
+        seq.deleteCharAt(seq.length() - 1);
+    }
+}
+\end{lstlisting}
+The two conditions are the pruning: without them, the search would build all $2^{2n}$ strings of length $2n$ and keep only the balanced ones.
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+\lstinline|longestRun(a)| returns the length of the longest sequence of consecutive integers $x, x + 1, \ldots, x + L - 1$ that all appear in the array \lstinline|a|, anywhere and in any order.
+For example, \lstinline|longestRun({100, 4, 200, 1, 3, 2})| returns 4: the values 1, 2, 3, 4.
+
+Write \lstinline|int longestRun(int[] a)| in $O(N)$ on average, using a \lstinline|HashSet<Integer>|.
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+int longestRun(int[] a) {
+    Set<Integer> set = new HashSet<>();
+    for (int x : a) set.add(x);
+    int best = 0;
+    for (int x : set) {
+        if (set.contains(x - 1)) continue;   // x does not start a run
+        int len = 1;
+        while (set.contains(x + len)) len++;
+        best = Math.max(best, len);
+    }
+    return best;
+}
+\end{lstlisting}
+The inner loop runs only from the first value of each run, and walks that run once: $O(N)$ \lstinline|contains| calls in total.
+
+The outer loop must go over the set, not over \lstinline|a|: if the first value of a run of length $N/2$ appears $N/2$ times in \lstinline|a|, the run is walked $N/2$ times, for $O(N^2)$ in total.
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+Design a class \lstinline|History| that keeps the past values of some variables, identified by their name.
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item \lstinline|set(String name, String value, int t)|: at time \lstinline|t|, the variable \lstinline|name| takes the value \lstinline|value|;
+\item \lstinline|get(String name, int t)|: the value of \lstinline|name| at time \lstinline|t|, that is, the value given by the call to \lstinline|set| for \lstinline|name| with the largest time at most \lstinline|t|; \lstinline|null| if there is none.
+\end{itemize}
+The calls to \lstinline|set| can come in any order of time, but never twice with the same name and time.
+Both methods should run in $O(\log N)$, where $N$ is the number of calls to \lstinline|set| so far (on average, for operations on hash tables).
+
+(a) Describe your fields (type and initialization), how the two methods work, and why they achieve the intended complexity.
+
+(b) Now assume that the times passed to \lstinline|set| always increase. Describe a design without any tree, where \lstinline|set| is $O(1)$ amortized and \lstinline|get| is $O(\log N)$ (on average, for operations on hash tables).
+\end{question}
+\ifanswers
+\solution
+\begin{verbatim}
+(a) Field: Map<String, TreeMap<Integer, String>> history = new HashMap<>();
+           name -> (time -> value)
+
+set(name, value, t): tm = history.get(name);
+                     if tm == null: tm = new TreeMap<>(); history.put(name, tm)
+                     tm.put(t, value)
+get(name, t):        tm = history.get(name); if tm == null: return null
+                     Integer k = tm.floorKey(t)       largest time <= t
+                     return k == null ? null : tm.get(k)
+
+HashMap: O(1) on average; TreeMap put, floorKey, get: O(log N).
+
+(b) Map<String, ArrayList<Integer>> times and Map<String, ArrayList<String>>
+    values (or one list of pairs per name).
+    set: append t and value at the end of the lists of name: they stay
+         sorted by time, since times increase. O(1) amortized.
+    get: binary search in times of name for the last time <= t, return the
+         value at the same position. O(log N).
+\end{verbatim}
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+To store a binary tree in a file, \lstinline|serialize(root)| writes its preorder, with a \lstinline|#| for every empty subtree, separated by spaces.
+For example, \lstinline|3(9, 20(15, 7))| becomes \lstinline|"3 9 # # 20 15 # # 7 # #"|.
+\lstinline|deserialize(s)| rebuilds the tree from the string.
+
+(a) Write \lstinline|String serialize(BTNode<Integer> root)| and \lstinline|BTNode<Integer> deserialize(String s)|, both in $O(N)$.
+Hint: \lstinline|s.split(" ")| returns the array of the parts of \lstinline|s| separated by spaces.
+
+(b) Why does your \lstinline|serialize| use a \lstinline|StringBuilder|? What would the complexity be if each call returned a \lstinline|String| built with \lstinline|+|?
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+String serialize(BTNode<Integer> root) {
+    StringBuilder sb = new StringBuilder();
+    write(root, sb);
+    return sb.toString().trim();
+}
+
+void write(BTNode<Integer> node, StringBuilder sb) {
+    if (node == null) { sb.append("# "); return; }
+    sb.append(node.data).append(' ');
+    write(node.left, sb);
+    write(node.right, sb);
+}
+
+BTNode<Integer> deserialize(String s) {
+    Queue<String> parts = new ArrayDeque<>(Arrays.asList(s.split(" ")));
+    return read(parts);
+}
+
+// builds the subtree whose preorder starts at the front of parts, and removes it
+BTNode<Integer> read(Queue<String> parts) {
+    String p = parts.remove();
+    if (p.equals("#")) return null;
+    BTNode<Integer> node = new BTNode<>(Integer.parseInt(p));
+    node.left = read(parts);
+    node.right = read(parts);
+    return node;
+}
+\end{lstlisting}
+(b) With \lstinline|+|, each call copies the strings of its two subtrees: on a stick, the call at depth $d$ copies about $N - d$ values, so $O(N^2)$ in total. A \lstinline|StringBuilder| appends in $O(1)$ amortized per character.
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+In the following list, each node has a second reference, \lstinline|random|, to any node of the same list, or \lstinline|null|.
+
+\begin{lstlisting}
+class RNode {
+    int data;
+    RNode next;
+    RNode random;
+    RNode(int data) { this.data = data; }
+}
+\end{lstlisting}
+
+(a) Write \lstinline|RNode copy(RNode head)|, which returns the first node of a copy of the list: new nodes, with the same values, whose \lstinline|next| and \lstinline|random| refer to the new nodes in the same pattern. It should run in $O(N)$ on average, using a \lstinline|HashMap<RNode, RNode>|.
+
+(b) \lstinline|RNode| does not override \lstinline|equals| and \lstinline|hashCode|. Is that a problem for your map? What would go wrong if \lstinline|equals| compared the \lstinline|data| fields?
+
+(c) Copy the list in $O(N)$ with $O(1)$ extra memory, besides the new nodes.
+Hint: first insert the copy of each node right after it, in the same list.
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+RNode copy(RNode head) {
+    Map<RNode, RNode> copyOf = new HashMap<>();   // original node -> its copy
+    for (RNode n = head; n != null; n = n.next)
+        copyOf.put(n, new RNode(n.data));
+    for (RNode n = head; n != null; n = n.next) {
+        RNode c = copyOf.get(n);
+        c.next = copyOf.get(n.next);              // get(null) returns null
+        c.random = copyOf.get(n.random);
+    }
+    return copyOf.get(head);
+}
+\end{lstlisting}
+(b) No: each node must be a different key, even when two nodes hold the same value, and the \lstinline|equals| and \lstinline|hashCode| of \lstinline|Object| compare references. If \lstinline|equals| compared \lstinline|data|, two nodes with the same value would share one copy.
+
+(c) Three passes. Insert the copy of each node right after it: \lstinline|A A' B B' ...|. Then, for each original node \lstinline|n|, \lstinline|n.next.random = (n.random == null) ? null : n.random.next|: the copy of a node is its \lstinline|next|. Finally, separate the two lists, restoring the \lstinline|next| of the original nodes.
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+In a binary tree, the root is in column 0, and the children of a node in column $c$ are in columns $c - 1$ (left) and $c + 1$ (right).
+\lstinline|verticalOrder(root)| returns the values column by column, from the leftmost column to the rightmost one. Within a column, the values go from top to bottom, and from left to right for nodes at the same depth.
+For example, for \lstinline|3(9, 20(15, 7))| it returns \lstinline|[[9], [3, 15], [20], [7]]|.
+
+(a) Write \lstinline|List<List<Integer>> verticalOrder(BTNode<Integer> root)|, with a level-order traversal and a \lstinline|TreeMap<Integer, List<Integer>>| from columns to values. What is its complexity?
+
+(b) Why not a preorder traversal? Give a tree on which it puts two values of the same column in the wrong order.
+
+(c) The columns that hold nodes form a range without gaps. Use this to replace the \lstinline|TreeMap| with a \lstinline|HashMap|, in $O(N)$ on average.
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+List<List<Integer>> verticalOrder(BTNode<Integer> root) {
+    TreeMap<Integer, List<Integer>> byColumn = new TreeMap<>();
+    Queue<BTNode<Integer>> nodes = new ArrayDeque<>();
+    Queue<Integer> columns = new ArrayDeque<>();   // columns of the nodes, same order
+    if (root != null) { nodes.add(root); columns.add(0); }
+    while (!nodes.isEmpty()) {
+        BTNode<Integer> n = nodes.remove();
+        int c = columns.remove();
+        if (!byColumn.containsKey(c)) byColumn.put(c, new ArrayList<>());
+        byColumn.get(c).add(n.data);
+        if (n.left != null)  { nodes.add(n.left);  columns.add(c - 1); }
+        if (n.right != null) { nodes.add(n.right); columns.add(c + 1); }
+    }
+    return new ArrayList<>(byColumn.values());     // in order of the keys
+}
+\end{lstlisting}
+$O(N \log N)$ in the worst case: $N$ operations on a \lstinline|TreeMap| of up to $N$ columns (a stick).
+
+(b) A preorder finishes the left subtree before it starts the right one. In \lstinline|1(2(, 4(, 5)), 3)|, column 1 holds 3 (depth 1) and 5 (depth 3); a preorder visits 5 first.
+
+(c) Keep the smallest and the largest column seen, \lstinline|min| and \lstinline|max|. At the end, every column from \lstinline|min| to \lstinline|max| is a key: collect \lstinline|byColumn.get(c)| for \lstinline|c| from \lstinline|min| to \lstinline|max|.
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+\lstinline|countSums(a, k)| returns the number of pairs $i \le j$ with \lstinline|a[i] + ... + a[j] == k|. The values can be negative.
+For example, \lstinline|countSums({1, 2, 3, -3, 3}, 3)| returns 5.
+
+Write \lstinline|int countSums(int[] a, int k)| in $O(N)$ on average, using a \lstinline|Map<Integer, Integer>|.
+Hint: let $s_j$ be the sum of the first $j$ elements, \lstinline|a[0] + ... + a[j-1]|. What is the sum of \lstinline|a[i..j-1]|, in terms of $s_i$ and $s_j$?
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+int countSums(int[] a, int k) {
+    // prefix sum -> number of prefixes with that sum
+    Map<Integer, Integer> seen = new HashMap<>();
+    seen.put(0, 1);
+    int sum = 0, count = 0;
+    for (int x : a) {
+        sum += x;                                  // prefix ending at x
+        count += seen.getOrDefault(sum - k, 0);    // earlier sums s_j - k
+        seen.put(sum, seen.getOrDefault(sum, 0) + 1);
+    }
+    return count;
+}
+\end{lstlisting}
+The sum of \lstinline|a[i..j-1]| is $s_j - s_i$, so it is $k$ when $s_i = s_j - k$: for each $j$, count the earlier prefix sums equal to $s_j - k$. With negative values the same prefix sum can occur several times, so the map counts them. The entry \lstinline|0 -> 1| is the empty prefix: without it, the ranges that start at position 0 are never counted.
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+Design a class \lstinline|Raffle| that stores a set of names. It supports three methods, that should run in $O(1)$ time on average, regardless of the number of names.
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item \lstinline|add(String name)|: adds \lstinline|name|, unless it is already there (then it does nothing);
+\item \lstinline|remove(String name)|: removes \lstinline|name|, if it is there;
+\item \lstinline|draw()|: returns one of the names currently stored, each with the same probability (without removing it).
+\end{itemize}
+
+Hint: \lstinline|r.nextInt(n)|, where \lstinline|r| is a \lstinline|java.util.Random|, returns a random \lstinline|int| in \lstinline|0..n-1|, each with the same probability, in $O(1)$ time.
+
+Describe your fields (type and initialization), how the three methods work, and why they achieve the intended complexity. You do not need to write code.
+\end{question}
+\ifanswers
+\solution
+\begin{verbatim}
+Fields: List<String> names = new ArrayList<>()          (no gaps)
+        Map<String, Integer> indexOf = new HashMap<>()  (name -> position)
+        Random r = new Random()
+
+add(name):    if indexOf.containsKey(name): return
+              indexOf.put(name, names.size()); names.add(name)
+remove(name): i = indexOf.remove(name); if i == null: return
+              last = names.remove(names.size() - 1)
+              if i < names.size(): names.set(i, last); indexOf.put(last, i)
+              (the last name fills the hole: no shifting)
+draw():       names.get(r.nextInt(names.size()))
+
+O(1) on average: map operations are O(1) on average; add, get, set
+and remove at the end of an ArrayList are O(1) (amortized for add).
+
+Not O(1): a HashSet alone (no access by position, draw is O(N + M));
+an ArrayList alone (contains and remove are O(N)).
+
+Extension, a multiset (a name can be added several times, and is drawn
+with probability proportional to its count): names keeps one cell per
+copy, and indexOf maps a name to the Set<Integer> of its positions.
+\end{verbatim}
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+A word appears in a grid of letters if it can be spelled along a path of cells, each next to the previous one (up, down, left or right), using each cell at most once.
+In the grid below, \lstinline|CATS| and \lstinline|RATE| appear, but \lstinline|CAC| does not.
+
+\begin{center}
+\ttfamily
+\begin{tabular}{ccc}
+C & A & T \\
+R & A & S \\
+E & T & S \\
+\end{tabular}
+\end{center}
+
+(a) Write \lstinline|boolean exists(char[][] grid, String word)|, with backtracking.
+
+(b) BFS on a grid marks each cell as visited once, and never unmarks it. Why must your search unmark a cell when it backtracks? Give a grid and a word on which a search that never unmarks gives the wrong answer.
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+boolean exists(char[][] grid, String word) {
+    boolean[][] used = new boolean[grid.length][grid[0].length];
+    for (int r = 0; r < grid.length; r++)
+        for (int c = 0; c < grid[0].length; c++)
+            if (search(grid, word, 0, r, c, used)) return true;
+    return false;
+}
+
+// can word.substring(k) be spelled from cell (r, c), avoiding used cells?
+boolean search(char[][] grid, String word, int k, int r, int c, boolean[][] used) {
+    if (r < 0 || r >= grid.length || c < 0 || c >= grid[0].length) return false;
+    if (used[r][c] || grid[r][c] != word.charAt(k)) return false;
+    if (k == word.length() - 1) return true;
+    used[r][c] = true;                                          // choose
+    boolean found = search(grid, word, k + 1, r - 1, c, used)   // explore
+                 || search(grid, word, k + 1, r + 1, c, used)
+                 || search(grid, word, k + 1, r, c - 1, used)
+                 || search(grid, word, k + 1, r, c + 1, used);
+    used[r][c] = false;                                         // undo
+    return found;
+}
+\end{lstlisting}
+(b) BFS answers ``can this cell be reached?'', which does not depend on the path. Here a cell used on one path is free on another one. Grid \lstinline|ABA| / \lstinline|AAA|, word \lstinline|BAAAA|, directions tried in the order up, down, left, right: from \lstinline|B| the search goes down first, and its failed paths leave both \lstinline|A|s of the first row marked; then left and right from \lstinline|B| are blocked. But \lstinline|B|, left, down, right, right spells the word.
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+An encoded string is made of lowercase letters and groups \lstinline|k[...]|, where \lstinline|k| is a positive integer: the group stands for its content repeated \lstinline|k| times. Groups can be nested.
+For example, \lstinline|decode("3[ab]2[c]")| returns \lstinline|"abababcc"|, and \lstinline|decode("2[a3[b]]c")| returns \lstinline|"abbbabbbc"|.
+
+Write \lstinline|String decode(String s)|, for a correctly encoded \lstinline|s|, using stacks.
+Hint: when you read a \lstinline|[|, what do you need to remember to continue after the matching \lstinline|]|?
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+String decode(String s) {
+    Deque<Integer> counts = new ArrayDeque<>();
+    Deque<StringBuilder> before = new ArrayDeque<>();   // text before each open group
+    StringBuilder cur = new StringBuilder();             // innermost open group
+    int k = 0;
+    for (char c : s.toCharArray()) {
+        if (Character.isDigit(c)) {
+            k = 10 * k + (c - '0');       // k can have several digits
+        } else if (c == '[') {
+            counts.push(k);
+            before.push(cur);
+            cur = new StringBuilder();
+            k = 0;
+        } else if (c == ']') {
+            String inner = cur.toString();
+            cur = before.pop();
+            int times = counts.pop();
+            for (int i = 0; i < times; i++) cur.append(inner);
+        } else {
+            cur.append(c);
+        }
+    }
+    return cur.toString();
+}
+\end{lstlisting}
+(Also correct: a recursive method that decodes a group and returns at its \lstinline|]|; the call stack replaces the two stacks.)
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+A dictionary holds $N$ words. \lstinline|withPrefix(words, p)| returns all the words that start with \lstinline|p|, in alphabetical order.
+
+(a) The words are stored in a \lstinline|TreeSet<String>|. Write \lstinline|List<String> withPrefix(TreeSet<String> words, String p)|, using \lstinline|ceiling(e)| and \lstinline|higher(e)|: the smallest element $\ge e$ and $> e$, or \lstinline|null|, both $O(\log N)$. What is its complexity, as a function of $N$ and of the number $K$ of words it returns?
+Hint: in alphabetical order, the words that start with \lstinline|p| are next to each other. Which one comes first?
+
+(b) How would you count the words that start with \lstinline|p|, without listing them, in $O(\log N)$? Assume you have a balanced BST of the words in which every node also stores the number of nodes in its subtree.
+\end{question}
+\ifanswers
+\solution
+The first one is the smallest word $\ge$ \lstinline|p|, that is \lstinline|ceiling(p)|.
+\begin{lstlisting}
+List<String> withPrefix(TreeSet<String> words, String p) {
+    List<String> result = new ArrayList<>();
+    String w = words.ceiling(p);
+    while (w != null && w.startsWith(p)) {
+        result.add(w);
+        w = words.higher(w);
+    }
+    return result;
+}
+\end{lstlisting}
+$O((K + 1) \log N)$ (string comparisons). An iterator over the set, started at \lstinline|p|, makes it $O(\log N + K)$: \lstinline|words.tailSet(p)| is a view of the words $\ge$ \lstinline|p|, and iterating it is an inorder traversal.
+
+(b) The words with prefix \lstinline|p| are those $\ge$ \lstinline|p| and $<$ \lstinline|q|, where \lstinline|q| is \lstinline|p| with its last character replaced by the next one (\lstinline|"car"| becomes \lstinline|"cas"|). With subtree sizes, count the words $<$ \lstinline|q| and the words $<$ \lstinline|p|, each along one path from the root, and subtract.
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+\lstinline|windowMax(a, k)|, for an array \lstinline|a| of $N$ elements and $1 \le k \le N$, returns an array of $N - k + 1$ elements: element \lstinline|i| is the largest of \lstinline|a[i..i+k-1]|.
+For example, with \lstinline|a = {1, 3, -1, -3, 5, 3, 6, 7}| and \lstinline|k = 3|, it returns \lstinline|{3, 3, 5, 5, 6, 7}|.
+
+Write \lstinline|int[] windowMax(int[] a, int k)| in $O(N)$, using a \lstinline|Deque<Integer>| of indices.
+Hint: if $j < i$ and \lstinline|a[j] <= a[i]|, can \lstinline|a[j]| be the largest element of a window that contains \lstinline|i|? Which indices leave the deque, and from which end?
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+int[] windowMax(int[] a, int k) {
+    int[] max = new int[a.length - k + 1];
+    Deque<Integer> d = new ArrayDeque<>();   // indices, decreasing values
+    for (int i = 0; i < a.length; i++) {
+        if (!d.isEmpty() && d.peekFirst() <= i - k)
+            d.pollFirst();                   // out of the window
+        while (!d.isEmpty() && a[d.peekLast()] <= a[i])
+            d.pollLast();                    // can never be the largest again
+        d.addLast(i);
+        if (i >= k - 1) max[i - k + 1] = a[d.peekFirst()];
+    }
+    return max;
+}
+\end{lstlisting}
+If $j < i$ and \lstinline|a[j] <= a[i]|, every later window that contains $j$ also contains $i$, and \lstinline|a[i]| is at least as large. So \lstinline|i| removes such indices from the end of the deque, and the values of the indices in the deque decrease from the first to the last: the first is the largest of the window. Indices also leave from the front, when the window moves past them: that is why we need a deque, not a stack.
+Each index is added once and removed at most once: $O(N)$.
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+Design a class \lstinline|RoomBooking| that stores the bookings of one room.
+A booking is an interval of time $[\mathit{start}, \mathit{end})$, with $\mathit{start} < \mathit{end}$, given as two \lstinline|int|s (for example, minutes from midnight). It includes $\mathit{start}$ but not $\mathit{end}$: $[60, 120)$ and $[120, 180)$ do not overlap.
+$N$ is the number of bookings currently stored. The class supports two methods, that should run in $O(\log N)$ time in the worst case.
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item \lstinline|book(int start, int end)|: if $[\mathit{start}, \mathit{end})$ does not overlap any stored booking, stores it and returns \lstinline|true|; otherwise returns \lstinline|false| and changes nothing;
+\item \lstinline|cancel(int start)|: removes the booking that begins at \lstinline|start|, if there is one.
+\end{itemize}
+
+Hint: you may use a \lstinline|java.util.TreeMap|. Its methods \lstinline|put|, \lstinline|get|, \lstinline|remove|, \lstinline|floorKey| and \lstinline|ceilingKey| run in $O(\log N)$ time in the worst case.
+
+Describe your fields (type and initialization), how the two methods work, why \lstinline|book| is correct (in particular, why it does not need to look at every stored booking), and why both methods achieve the intended complexity. You do not need to write code.
+\end{question}
+\ifanswers
+\solution
+\begin{verbatim}
+Fields: TreeMap<Integer, Integer> bookings = new TreeMap<>()   (start -> end)
+        Stored bookings never overlap, so no two have the same start.
+
+book(s, e):
+  p = bookings.floorKey(s)       booking with the largest start <= s
+  if p != null and bookings.get(p) > s: return false   (p is not over at s)
+  n = bookings.ceilingKey(s)     booking with the smallest start >= s
+  if n != null and n < e: return false                 (n starts before e)
+  bookings.put(s, e); return true
+
+cancel(s): bookings.remove(s)
+
+Why two checks are enough: [a, b) overlaps [s, e) iff a < e and s < b.
+- Bookings with a <= s: they do not overlap each other, so the one with
+  the largest start, p, also ends last. If p ends by s, all of them do.
+- Bookings with a >= s: the one with the smallest start, n, starts first.
+  If n starts at e or later, all of them do.
+
+O(log N): book does floorKey, get, ceilingKey, put; cancel does remove;
+each is O(log N) on a TreeMap (a balanced BST).
+
+Not O(log N): a sorted ArrayList (binary search is O(log N), but adding
+in the middle is O(N)); a HashMap (no floorKey: O(N) to find p and n).
+\end{verbatim}
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+Given an array \lstinline|pre| of distinct \lstinline|int|s, is it the preorder of some binary search tree?
+For example, \lstinline|{8, 5, 1, 7, 10, 12}| is, and \lstinline|{8, 5, 10, 7}| is not.
+
+Write \lstinline|boolean isPreorder(int[] pre)| in $O(N)$.
+Hint: as in \lstinline|isBST|, pass down the range of values that a subtree can hold, and read \lstinline|pre| from left to right, with a field that holds the next position to read.
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+int next;    // next position of pre to read
+
+boolean isPreorder(int[] pre) {
+    next = 0;
+    read(pre, Long.MIN_VALUE, Long.MAX_VALUE);
+    return next == pre.length;        // all values used
+}
+
+// reads the preorder of a subtree whose values are in (lo, hi)
+void read(int[] pre, long lo, long hi) {
+    if (next == pre.length || pre[next] <= lo || pre[next] >= hi)
+        return;                      // empty subtree
+    int root = pre[next++];
+    read(pre, lo, root);             // left subtree: smaller than root
+    read(pre, root, hi);             // right subtree: larger than root
+}
+\end{lstlisting}
+(\lstinline|long| bounds, so that every \lstinline|int| is inside the first range.)
+On \lstinline|{8, 5, 10, 7}|: 8 is the root, 5 its left subtree, 10 its right subtree; 7 fits nowhere after 10, since it must be larger than 8, so it is never read.
+$O(N)$: each call either reads one value, or returns at once; a call that reads a value makes two more calls, so there are at most $2N + 1$ calls.
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+Given a \lstinline|Set<String> dict| and a string \lstinline|s|, we want every way of splitting \lstinline|s| into words of \lstinline|dict|.
+For example, \lstinline|"catsanddog"| with the words \lstinline|cat|, \lstinline|cats|, \lstinline|and|, \lstinline|sand|, \lstinline|dog| splits as \lstinline|cat sand dog| and as \lstinline|cats and dog|.
+
+(a) Write \lstinline|void splits(String s, Set<String> dict, int start, List<String> words)|, which prints every split with backtracking: \lstinline|words| holds the words chosen so far, which spell \lstinline|s.substring(0, start)|.
+
+(b) \lstinline|canSplit|, which only tells whether at least one split exists, written with the same backtracking, takes exponential time on \lstinline|"aa...ab"| ($n$ letters \lstinline|a|) with the words \lstinline|a|, \lstinline|aa|, \lstinline|aaa|: it reaches the same positions again and again. The answer of the search from position \lstinline|start| depends only on \lstinline|start|. Use this, and a \lstinline|Map<Integer, Boolean>|, to write a \lstinline|canSplit| that makes $O(n^2)$ lookups in \lstinline|dict|.
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+void splits(String s, Set<String> dict, int start, List<String> words) {
+    if (start == s.length()) {
+        System.out.println(String.join(" ", words));
+        return;
+    }
+    for (int end = start + 1; end <= s.length(); end++) {
+        String w = s.substring(start, end);
+        if (dict.contains(w)) {
+            words.add(w);                      // choose
+            splits(s, dict, end, words);       // explore
+            words.remove(words.size() - 1);    // undo
+        }
+    }
+}
+\end{lstlisting}
+(b) Without the map, the search tries every way of cutting the \lstinline|a|s into pieces of 1 to 3 letters: position 3 alone is reached by \lstinline|a a a|, \lstinline|aa a|, \lstinline|a aa| and \lstinline|aaa|.
+\begin{lstlisting}
+// start -> can s.substring(start) be split?
+Map<Integer, Boolean> known = new HashMap<>();
+
+boolean canSplit(String s, Set<String> dict, int start) {
+    if (start == s.length()) return true;
+    if (known.containsKey(start)) return known.get(start);
+    boolean ok = false;
+    for (int end = start + 1; end <= s.length() && !ok; end++)
+        if (dict.contains(s.substring(start, end)) && canSplit(s, dict, end))
+            ok = true;
+    known.put(start, ok);
+    return ok;
+}
+\end{lstlisting}
+Each \lstinline|start| is computed once, with at most $n$ lookups: $O(n^2)$ lookups in total.
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+A Sudoku is a $9 \times 9$ grid, \lstinline|int[][] b|, where \lstinline|0| marks an empty cell. It must be filled with digits 1 to 9 so that no digit appears twice in a row, in a column, or in one of the nine $3 \times 3$ boxes; the box of cell \lstinline|(r, c)| is \lstinline|(r / 3) * 3 + c / 3|.
+
+(a) Write \lstinline|boolean solve(int[][] b)|, which fills \lstinline|b| with backtracking and returns whether it succeeded. Checking whether a digit can go in a cell must take $O(1)$.
+Hint: keep three tables, \lstinline|boolean[][] rowHas = new boolean[9][10]| (\lstinline|rowHas[r][d]|: row \lstinline|r| already holds digit \lstinline|d|), and the same for columns and boxes.
+
+(b) Your method fills the empty cells in a fixed order. Which empty cell would be a better choice to fill next, and why?
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+boolean[][] rowHas = new boolean[9][10];
+boolean[][] colHas = new boolean[9][10];
+boolean[][] boxHas = new boolean[9][10];
+
+int box(int r, int c) { return (r / 3) * 3 + c / 3; }
+
+boolean solve(int[][] b) {
+    for (int r = 0; r < 9; r++)
+        for (int c = 0; c < 9; c++)
+            if (b[r][c] != 0) set(r, c, b[r][c], true);    // the given digits
+    return fill(b, 0);
+}
+
+void set(int r, int c, int d, boolean value) {
+    rowHas[r][d] = value;
+    colHas[c][d] = value;
+    boxHas[box(r, c)][d] = value;
+}
+
+// fills the empty cells from number cell on (cell = 9 * row + column)
+boolean fill(int[][] b, int cell) {
+    if (cell == 81) return true;
+    int r = cell / 9, c = cell % 9;
+    if (b[r][c] != 0) return fill(b, cell + 1);
+    for (int d = 1; d <= 9; d++) {
+        if (rowHas[r][d] || colHas[c][d] || boxHas[box(r, c)][d]) continue;   // prune
+        b[r][c] = d;                       // choose
+        set(r, c, d, true);
+        if (fill(b, cell + 1)) return true;   // explore
+        b[r][c] = 0;                       // undo
+        set(r, c, d, false);
+    }
+    return false;
+}
+\end{lstlisting}
+(A full solution also checks that the given digits do not already repeat.)
+
+(b) The empty cell with the fewest digits allowed: if it has none, the search stops at once; if it has one, there is no choice to make. Filling such cells first keeps the decision tree narrow near its root, where every branch cut saves the most work.
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+Design a class \lstinline|Leaderboard| for a game, where no two players have the same score.
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item \lstinline|setScore(String player, int score)|: sets the score of \lstinline|player|, new or not;
+\item \lstinline|rank(String player)|: 1 plus the number of players with a higher score;
+\item \lstinline|top(int k)|: the \lstinline|k| players with the highest scores, highest first.
+\end{itemize}
+\lstinline|setScore| and \lstinline|rank| should run in $O(\log N)$, and \lstinline|top| in $O(\log N + k)$, where $N$ is the number of players (on average, for operations on hash tables).
+You can use a binary search tree that always stays balanced (you do not need to say how), and you can add fields to its nodes.
+
+Describe your fields, how each method works, and why it achieves the intended complexity.
+Hint: a \lstinline|TreeMap| has no method that finds the rank of a key in $O(\log N)$. What would each node need to know?
+\end{question}
+\ifanswers
+\solution
+\begin{verbatim}
+Fields: Map<String, Integer> scoreOf = new HashMap<>()     (player -> score)
+        a balanced BST of (score, player), ordered by score, where every
+        node also stores size, the number of nodes in its subtree.
+
+setScore(p, s): old = scoreOf.put(p, s); if old != null, remove old from
+                the BST; add (s, p). Adding and removing update size on
+                the path from the root: O(log N).
+rank(p):        s = scoreOf.get(p); count = 0; walk from the root:
+                  s < n.score:  count += 1 + size(n.right); go left
+                  s > n.score:  go right
+                  s == n.score: count += size(n.right); stop
+                return count + 1. One path from the root: O(log N).
+top(k):         inorder from the right (right subtree, node, left
+                subtree), stopping after k nodes: O(log N + k).
+
+The same idea as the k-th smallest value with subtree sizes, the other
+way around: from a value to its position in the order.
+\end{verbatim}
+\fi
+\end{dec11}
+
+\begin{dec11}
+\begin{question}
+\lstinline|split(values, k)| tells whether the positive \lstinline|int|s in \lstinline|values| can be divided into \lstinline|k| groups with the same sum. For example, \lstinline|{4, 3, 2, 3, 5, 2, 1}| can be divided into 4 groups with sum 5: \lstinline|{5}|, \lstinline|{4, 1}|, \lstinline|{3, 2}|, \lstinline|{3, 2}|.
+
+(a) Write \lstinline|boolean split(int[] values, int k)|, with backtracking: place the values one at a time, each in one of the \lstinline|k| groups, keeping the current sum of each group in an array. Prune as soon as a group exceeds its target sum.
+
+(b) Two more prunings make a large difference. Explain each:
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item placing the values in decreasing order;
+\item not trying a group whose current sum equals that of a group already tried for the same value.
+\end{itemize}
+\end{question}
+\ifanswers
+\solution
+\begin{lstlisting}
+boolean split(int[] values, int k) {
+    int total = 0;
+    for (int v : values) total += v;
+    if (total % k != 0) return false;
+    int[] sorted = values.clone();
+    Arrays.sort(sorted);                           // increasing: placed from the end
+    return place(sorted, sorted.length - 1, new int[k], total / k);
+}
+
+// places sorted[0..i], from the largest; sums[g] is the current sum of group g
+boolean place(int[] sorted, int i, int[] sums, int target) {
+    if (i < 0) return true;                        // every group reached target
+    Set<Integer> tried = new HashSet<>();          // sums already tried for sorted[i]
+    for (int g = 0; g < sums.length; g++) {
+        if (sums[g] + sorted[i] > target) continue;   // prune: too much
+        if (!tried.add(sums[g])) continue;            // prune: same as a group tried
+        sums[g] += sorted[i];                         // choose
+        if (place(sorted, i - 1, sums, target)) return true;   // explore
+        sums[g] -= sorted[i];                         // undo
+    }
+    return false;
+}
+\end{lstlisting}
+When all the values are placed, each group is at most \lstinline|target| and the sums add up to \lstinline|k * target|, so each is exactly \lstinline|target|.
+
+(b) Decreasing order: a large value has few groups where it fits, so a dead end shows up near the root of the decision tree, instead of after many small values have been placed. Equal sums: two groups with the same current sum are interchangeable, so placing the value in either one leads to the same results. In particular, all the empty groups are the same: without this pruning, every solution is found in up to $k!$ versions, one per order of the groups, and every dead end is explored as many times.
+\fi
+\end{dec11}
