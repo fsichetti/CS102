@@ -37,3 +37,5 @@ projects/ideas
 !quizzes/quiz*/*.pdf
 
 CLAUDE.md
+# exam question bank, never public
+quizzes/bank.tex
